@@ -167,17 +167,6 @@ describe('hooks restore originals', () => {
     expect(mod.MULTICAST_LIMIT_GLOBAL).toBe(5);
   });
 
-  it('keepViewOnce shows view-once from others as normal media, leaves your own', () => {
-    const getters: Record<string, any> = { getIsViewOnce: (m: any) => !!m.isViewOnce };
-    const orig = getters.getIsViewOnce;
-    const undo = HOOKS.find((h) => h.key === 'keepViewOnce')!.enable({ WAWebMsgGetters: getters });
-    expect(getters.getIsViewOnce({ isViewOnce: true, id: { fromMe: false } })).toBe(false);
-    expect(getters.getIsViewOnce({ isViewOnce: true, id: { fromMe: true } })).toBe(true);
-    expect(getters.getIsViewOnce({ isViewOnce: true })).toBe(true); // unknown sender: as WhatsApp says
-    undo();
-    expect(getters.getIsViewOnce).toBe(orig);
-  });
-
   it('pinMore raises the chat pin limit, not the channel one', () => {
     const bridge: Record<string, any> = { getPinLimit: (c: any) => (c.isNewsletter() ? 2 : 3) };
     const undo = HOOKS.find((h) => h.key === 'pinMore')!.enable({ WAWebChatPinBridge: bridge, WAWebPinChatLimits: { MAX_PINNED_CHATS_PREMIUM: 20 } });

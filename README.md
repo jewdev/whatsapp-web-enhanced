@@ -10,7 +10,6 @@ Tweaks for WhatsApp Web, in the spirit of [Glassgram](https://github.com/jewdev/
 | --- | --- |
 | Keep deleted messages and statuses: they stay, with a note. Includes admin deletes and your own deletes from other devices | On |
 | Keep edited messages: every earlier text shows on the message | On |
-| Keep view-once media: view-once photos and videos from others open like normal ones, as often as you like, with Download. The sender doesn't see them as opened | Off |
 | Saved for good: deleted and edited messages are copied into the extension's storage, kept through logouts and relinks until you clear them. Browse, search and export them from **Saved messages** in the popup | On |
 | Sender device: an iPhone, Android or computer icon beside each message | On |
 | Exact time: date and time to the second on each message; hover your own message for delivered and read times | On |

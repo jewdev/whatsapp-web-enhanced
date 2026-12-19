@@ -501,21 +501,6 @@ export const FEATURES: Feature[] = [
     },
   },
   {
-    // View-once photos and videos from others render as ordinary media: they open as often as you
-    // like and the viewer has Download. WhatsApp decides through this getter (checked live, Dec 2026);
-    // opening ordinary media sends no "opened" receipt. Already opened ones have no media left to show.
-    key: 'keepViewOnce',
-    needs: { WAWebMsgGetters: 'getIsViewOnce' },
-    enable: (m) =>
-      patch(m.WAWebMsgGetters, 'getIsViewOnce', (orig) =>
-        function (this: unknown, ...args: any[]) {
-          const msg = args[0];
-          const fromMe = msg?.id?.fromMe ?? msg?.attributes?.id?.fromMe;
-          return fromMe === false ? false : orig.apply(this, args);
-        },
-      ),
-  },
-  {
     // The pin limit for chats is 3, 20 for paid and business accounts; channels keep their own (Dec 2026).
     key: 'pinMore',
     needs: { WAWebChatPinBridge: 'getPinLimit', WAWebPinChatLimits: 'MAX_PINNED_CHATS_PREMIUM' },
