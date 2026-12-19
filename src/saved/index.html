@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Saved messages · WhatsApp-Web-Enhanced</title>
+    <link rel="stylesheet" href="./saved.css" />
+  </head>
+  <body>
+    <header class="head">
+      <img src="/icons/48.png" width="32" height="32" alt="" />
+      <div>
+        <h1>Saved messages</h1>
+        <p class="sub">Deleted and edited messages, kept in this browser until you clear them.</p>
+      </div>
+      <div class="actions">
+        <input id="q" type="search" placeholder="Search" aria-label="Search saved messages" />
+        <select id="show" aria-label="Show">
+          <option value="all">All</option>
+          <option value="deleted">Deleted</option>
+          <option value="edited">Edited</option>
+        </select>
+        <button id="export" type="button">Export</button>
+        <button id="clear" type="button" class="danger">Clear all</button>
+      </div>
+    </header>
+    <p id="empty" class="empty" hidden>Nothing saved yet. Deleted and edited messages show up here once WhatsApp Web sees them.</p>
+    <main id="list"></main>
+    <script type="module" src="./saved.ts"></script>
+  </body>
+</html>

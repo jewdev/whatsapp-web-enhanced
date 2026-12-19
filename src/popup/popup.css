@@ -1,0 +1,74 @@
+/* Popup, laid out like Glassgram's popup header and settings panels. Tokens, glass, switch live in ../shared/glass.css. */
+
+body { width: 440px; padding: 12px; font-size: 14px; }
+
+/* the popup is small: tighter pools so all three colors sit behind the glass */
+.field__pool--a { width: 300px; height: 300px; left: -120px; top: -140px; }
+.field__pool--b { width: 260px; height: 260px; right: -110px; top: 220px; }
+.field__pool--c { width: 240px; height: 240px; left: 40px; bottom: -150px; }
+
+/* ---------------- header ---------------- */
+.head { display: flex; align-items: center; gap: 10px; padding: 2px 2px 10px; }
+.head__name { flex: 1; min-width: 0; font-weight: 650; font-size: 15px; letter-spacing: -0.01em; }
+
+.status { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.status__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
+.status.is-active .status__dot { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+
+.note { margin: 0 0 10px; padding: 9px 14px; border-radius: 16px; color: var(--ink-2); font-size: 13px; }
+
+/* ---------------- panels ---------------- */
+.panel { margin-bottom: 10px; padding: 6px; border-radius: 22px; }
+.panel__head { display: flex; align-items: center; gap: 10px; padding: 8px 8px 4px; }
+.panel__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.panel--power .panel__icon { background: var(--risk-soft); color: var(--risk); }
+.panel__head h2 { flex: 1; margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+.count { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.panel__intro { margin: 0 8px 4px; color: var(--ink-2); font-size: 12.5px; }
+
+/* rows: separated by inset hairlines, not boxes */
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 10px 8px; }
+.row + .row { box-shadow: 0 -1px 0 var(--hairline); }
+.row__text { min-width: 0; }
+.row__label { font-weight: 560; cursor: pointer; }
+.row__desc { margin: 2px 0 0; color: var(--ink-2); font-size: 12.5px; line-height: 1.4; }
+.row__status { display: flex; align-items: center; gap: 5px; margin-top: 4px; color: var(--ink-3); font-size: 11.5px; font-weight: 600; }
+.row__status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+.row__status[data-health='on'] { color: var(--ok); }
+.row__status[data-health='on'] .dot { background: var(--ok); }
+.row__status[data-health='missing'], .row__status[data-health='error'] { color: var(--risk); }
+.row__status[data-health='missing'] .dot, .row__status[data-health='error'] .dot { background: var(--risk); }
+
+/* ---------------- tools dock ---------------- */
+.dock { display: flex; gap: 4px; padding: 4px; border-radius: 22px; }
+.dock__btn {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+.dock__btn:hover { background: var(--fill); color: var(--ink); }
+.dock__btn:active { transform: scale(0.96); }
+.dock__btn--accent, .dock__btn--accent:hover { background: var(--accent); color: var(--accent-ink); }
+
+.foot { margin: 10px 4px 0; color: var(--ink-3); font-size: 11.5px; }

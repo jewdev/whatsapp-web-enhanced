@@ -1,0 +1,75 @@
+// Isolated-world bridge: takes the page script's private port, sends it the settings and the saved
+// messages, stores the feature health and the messages it saves, and keeps both sides in step.
+
+import { mergeSaved, SAVED_PREFIX, type Saved } from '../shared/logic';
+import { HANDSHAKE, mergeSettings, RETRY, type FromPage, type ToPage } from '../shared/settings';
+
+const SAVE_DELAY = 500;
+let port: MessagePort | undefined;
+const post = (m: ToPage) => port?.postMessage(m);
+
+async function pushSettings() {
+  const { settings } = await chrome.storage.sync.get('settings');
+  post({ type: 'settings', settings: mergeSettings(settings) });
+}
+
+async function pushAll() {
+  const all = await chrome.storage.local.get(null);
+  post({ type: 'saved', all: true, entries: Object.keys(all).filter((k) => k.startsWith(SAVED_PREFIX)).map((k) => all[k] as Saved) });
+  post({ type: 'watch', ids: (all.watch as string[] | undefined) ?? [] });
+}
+
+// Saves arrive in bursts (a chat loading its edits); merge them into storage once per burst.
+const pending = new Map<string, Saved>();
+let timer: ReturnType<typeof setTimeout> | undefined;
+let writing = Promise.resolve();
+function queueSave(entry: Saved) {
+  if (!entry?.id) return;
+  pending.set(entry.id, mergeSaved(pending.get(entry.id), entry));
+  // One write at a time: two overlapping read-merge-writes would drop each other's edits.
+  timer ??= setTimeout(() => (writing = writing.then(flush, flush)), SAVE_DELAY);
+}
+async function flush() {
+  timer = undefined;
+  const batch = [...pending.values()];
+  pending.clear();
+  const keys = batch.map((e) => SAVED_PREFIX + e.id);
+  const stored = await chrome.storage.local.get(keys);
+  await chrome.storage.local.set(Object.fromEntries(batch.map((e, i) => [keys[i], mergeSaved(stored[keys[i]] as Saved | undefined, e)])));
+}
+
+window.addEventListener(
+  'message',
+  (e) => {
+    if (e.source !== window || e.data?.type !== HANDSHAKE || !e.ports[0]) return;
+    e.stopImmediatePropagation(); // the page never sees the port
+    port?.close();
+    port = e.ports[0];
+    port.onmessage = (m: MessageEvent<FromPage>) => {
+      const d = m.data;
+      if (d?.type === 'health') void chrome.storage.local.set({ health: d.health });
+      else if (d?.type === 'save') queueSave(d.entry);
+      else if (d?.type === 'watch' && Array.isArray(d.ids)) void chrome.storage.local.set({ watch: d.ids });
+    };
+    void pushSettings();
+    void pushAll();
+  },
+  true,
+);
+
+setTimeout(() => port || window.postMessage({ type: RETRY }, location.origin), 1000);
+
+// Other tabs, and the saved-messages page (clear), change storage too.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' && changes.settings) void pushSettings();
+  if (area !== 'local') return;
+  const entries: Saved[] = [];
+  const removed: string[] = [];
+  for (const [k, c] of Object.entries(changes)) {
+    if (!k.startsWith(SAVED_PREFIX)) continue;
+    if (c.newValue) entries.push(c.newValue as Saved);
+    else removed.push(k.slice(SAVED_PREFIX.length));
+  }
+  if (entries.length || removed.length) post({ type: 'saved', entries, removed });
+  if (changes.watch) post({ type: 'watch', ids: (changes.watch.newValue as string[] | undefined) ?? [] });
+});

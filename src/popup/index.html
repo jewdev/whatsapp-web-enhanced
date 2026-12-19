@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="darkreader-lock" />
+    <title>WhatsApp-Web-Enhanced</title>
+    <link rel="stylesheet" href="../shared/glass.css" />
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <div class="field" aria-hidden="true">
+      <span class="field__pool field__pool--a"></span>
+      <span class="field__pool field__pool--b"></span>
+      <span class="field__pool field__pool--c"></span>
+    </div>
+
+    <header class="head">
+      <img class="brand__mark" src="/icons/48.png" width="32" height="32" alt="" aria-hidden="true" />
+      <div class="head__name">WhatsApp-Web-Enhanced</div>
+      <div id="status" class="status glass"><span class="status__dot" aria-hidden="true"></span><span id="status-text">Checking…</span></div>
+    </header>
+
+    <p id="note" class="note glass" hidden>Open WhatsApp Web to check which features work.</p>
+
+    <section class="panel glass" aria-labelledby="features-title">
+      <header class="panel__head">
+        <span class="panel__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 18.5 5.6 15A7.5 7.5 0 1 1 9 18.4Z" /></svg>
+        </span>
+        <h2 id="features-title">Features</h2>
+        <span id="count" class="count"></span>
+      </header>
+      <div id="features" class="panel__list"></div>
+    </section>
+
+    <section class="panel panel--power glass" aria-labelledby="risky-title">
+      <header class="panel__head">
+        <span class="panel__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19Z" /><path d="M12 10v4M12 17h.01" /></svg>
+        </span>
+        <h2 id="risky-title">Use with care</h2>
+      </header>
+      <p class="panel__intro">These lift limits WhatsApp uses against spam. Using them a lot can get your account flagged or banned.</p>
+      <div id="risky" class="panel__list"></div>
+    </section>
+
+    <nav class="dock glass" aria-label="Tools">
+      <button id="saved" class="dock__btn dock__btn--accent" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4Z" /></svg>
+        <span id="saved-text">Saved messages</span>
+      </button>
+    </nav>
+
+    <footer class="foot">Changes apply right away, no reload needed. Unofficial: not affiliated with WhatsApp or Meta.</footer>
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>
