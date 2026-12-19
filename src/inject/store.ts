@@ -3,7 +3,7 @@
 // script over the private port (queued until it is connected); it sends back the stored state.
 
 import { mergeSaved, type Saved } from '../shared/logic';
-import type { FromPage, ToPage } from '../shared/settings';
+import type { FeatureKey, FromPage, ToPage } from '../shared/settings';
 
 const saved = new Map<string, Saved>();
 let watched: string[] = [];
@@ -42,6 +42,9 @@ export function putSaved(entry: Saved) {
   saved.set(entry.id, mergeSaved(saved.get(entry.id), entry));
   post({ type: 'save', entry });
 }
+
+/** Flip a feature's setting (its own hotkey, e.g. Alt+B for privacy blur). */
+export const toggleFeature = (key: FeatureKey) => post({ type: 'toggle', key });
 
 export const getWatched = (): readonly string[] => watched;
 

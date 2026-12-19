@@ -8,6 +8,8 @@
   --bad: light-dark(#c62828, #ef5350);
   color-scheme: light dark;
 }
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; padding: 24px; font: 14px/1.45 system-ui, sans-serif; color: var(--text); background: var(--bg); }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 860px; margin: 0 auto 20px; }

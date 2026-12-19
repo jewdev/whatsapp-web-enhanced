@@ -7,7 +7,7 @@
 //    its own, and patches only what the settings ask for. A renamed module disables one feature.
 
 import { FEATURES, type Undo } from './features';
-import { connectStore, receiveStore } from './store';
+import { connectStore, receiveStore, toggleFeature } from './store';
 import { HANDSHAKE, RETRY, type FeatureKey, type FromPage, type HealthReport, type Settings, type ToPage } from '../shared/settings';
 
 declare global {
@@ -50,6 +50,18 @@ const POLL_MS = 500;
   // The content script asks again if it missed the first offer (unexpected injection order).
   window.addEventListener('message', (e) => e.source === window && e.data?.type === RETRY && offer());
   offer();
+
+  // Alt+B flips privacy blur, also while it is off. Capture phase: before WhatsApp's own shortcuts.
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.code !== 'KeyB' || e.repeat) return;
+      e.preventDefault();
+      e.stopPropagation();
+      toggleFeature('privacyBlur');
+    },
+    true,
+  );
 
   function apply() {
     if (!settings) return;

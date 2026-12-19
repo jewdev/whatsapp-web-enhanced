@@ -88,3 +88,17 @@ export function mergeSaved(prev: Saved | undefined, next: Saved): Saved {
 export function editHistory(versions: readonly string[]): string {
   return versions.map((v, i) => (i === 0 ? `✏️ Original: ${v}` : `✏️ Edit ${i}: ${v}`)).join('\n');
 }
+
+/** One message as a line of an exported chat: "[date, time] Sender: text". Media without a caption shows its type. */
+export function chatLine(m: { t?: number; sender?: string; type?: string; text?: string }, locale?: string): string {
+  const when = m.t ? new Date(m.t * 1000).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'medium' }) : '?';
+  const media = m.type && m.type !== 'chat' ? `<${m.type}>` : '';
+  const text = [media, m.text ?? ''].filter(Boolean).join(' ');
+  return `[${when}] ${m.sender ?? '?'}: ${text}`;
+}
+
+/** A safe file name for an exported chat. */
+export function exportName(title: string, at = new Date()): string {
+  const name = title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 80) || 'chat';
+  return `WhatsApp chat - ${name} - ${at.toISOString().slice(0, 10)}.txt`;
+}

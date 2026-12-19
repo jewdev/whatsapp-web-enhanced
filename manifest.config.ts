@@ -10,6 +10,7 @@ export default defineManifest({
   description: 'Unofficial tweaks for WhatsApp Web: keep deleted and edited messages for good, exact times, save statuses, online alerts and more. Not affiliated with WhatsApp or Meta.',
   icons: { 16: 'icons/16.png', 32: 'icons/32.png', 48: 'icons/48.png', 128: 'icons/128.png' },
   action: { default_popup: 'src/popup/index.html', default_icon: { 16: 'icons/16.png', 32: 'icons/32.png' } },
+  options_ui: { page: 'src/options/index.html', open_in_tab: true },
   permissions: ['storage', 'unlimitedStorage'],
   host_permissions: WA,
   content_scripts: [

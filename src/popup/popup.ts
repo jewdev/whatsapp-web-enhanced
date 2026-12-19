@@ -1,15 +1,12 @@
+import { followGlass } from '../shared/lens';
 import { SAVED_PREFIX } from '../shared/logic';
-import { FEATURES, mergeSettings, type FeatureInfo, type Health, type HealthReport, type Settings } from '../shared/settings';
+import { initTheme } from '../shared/theme';
+import { FEATURES, HEALTH_TEXT, mergeSettings, type FeatureInfo, type Health, type HealthReport, type Settings } from '../shared/settings';
 
-const STATUS: Record<Health, string> = {
-  loading: 'Loading…',
-  on: 'Working',
-  off: 'Off',
-  missing: 'Broken by a WhatsApp update',
-  error: 'Failed to start',
-};
 
 let settings: Settings;
+followGlass();
+initTheme();
 
 function row(f: FeatureInfo, health: Health | undefined): HTMLDivElement {
   const div = document.createElement('div');
@@ -29,7 +26,7 @@ function row(f: FeatureInfo, health: Health | undefined): HTMLDivElement {
   status.hidden = !health;
   if (health) {
     status.dataset.health = health;
-    status.querySelector('.status-text')!.textContent = STATUS[health];
+    status.querySelector('.status-text')!.textContent = HEALTH_TEXT[health];
   }
   const input = div.querySelector<HTMLInputElement>('input')!;
   input.checked = settings[f.key];
@@ -73,3 +70,5 @@ document.getElementById('saved')!.addEventListener('click', () => {
 });
 const keys = await (chrome.storage.local.getKeys?.() ?? chrome.storage.local.get(null).then(Object.keys));
 document.getElementById('saved-text')!.textContent = `Saved messages (${keys.filter((k) => k.startsWith(SAVED_PREFIX)).length})`;
+
+document.getElementById('settings')!.addEventListener('click', () => void chrome.runtime.openOptionsPage());

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { deviceFromMsgId, editHistory, mergeSaved, mentionGroups, msgIdFromDataId, ownMsgKeys, serializedIds } from '../src/shared/logic';
+import { chatLine, deviceFromMsgId, editHistory, exportName, mergeSaved, mentionGroups, msgIdFromDataId, ownMsgKeys, serializedIds } from '../src/shared/logic';
 import { connectStore, getSaved, receiveStore } from '../src/inject/store';
-import { DEFAULTS, FEATURES, mergeSettings } from '../src/shared/settings';
+import { DEFAULTS, FEATURES, GROUPS, mergeSettings } from '../src/shared/settings';
+import { mergeUi, UI_DEFAULTS } from '../src/shared/theme';
+import { availableUpdate, compareVersions, parseReleases } from '../src/shared/updates';
 import { FEATURES as HOOKS } from '../src/inject/features';
 
 describe('deviceFromMsgId', () => {
@@ -164,4 +166,64 @@ describe('hooks restore originals', () => {
     undo();
     expect(mod.MULTICAST_LIMIT_GLOBAL).toBe(5);
   });
+
+  it('keepViewOnce shows view-once from others as normal media, leaves your own', () => {
+    const getters: Record<string, any> = { getIsViewOnce: (m: any) => !!m.isViewOnce };
+    const orig = getters.getIsViewOnce;
+    const undo = HOOKS.find((h) => h.key === 'keepViewOnce')!.enable({ WAWebMsgGetters: getters });
+    expect(getters.getIsViewOnce({ isViewOnce: true, id: { fromMe: false } })).toBe(false);
+    expect(getters.getIsViewOnce({ isViewOnce: true, id: { fromMe: true } })).toBe(true);
+    expect(getters.getIsViewOnce({ isViewOnce: true })).toBe(true); // unknown sender: as WhatsApp says
+    undo();
+    expect(getters.getIsViewOnce).toBe(orig);
+  });
+
+  it('pinMore raises the chat pin limit, not the channel one', () => {
+    const bridge: Record<string, any> = { getPinLimit: (c: any) => (c.isNewsletter() ? 2 : 3) };
+    const undo = HOOKS.find((h) => h.key === 'pinMore')!.enable({ WAWebChatPinBridge: bridge, WAWebPinChatLimits: { MAX_PINNED_CHATS_PREMIUM: 20 } });
+    expect(bridge.getPinLimit({ isNewsletter: () => false })).toBe(20);
+    expect(bridge.getPinLimit({ isNewsletter: () => true })).toBe(2);
+    undo();
+    expect(bridge.getPinLimit({ isNewsletter: () => false })).toBe(3);
+  });
 });
+
+describe('chat export', () => {
+  it('formats lines with sender, media type and caption', () => {
+    expect(chatLine({ t: 0, sender: 'Dana', type: 'chat', text: 'hi' })).toBe('[?] Dana: hi');
+    expect(chatLine({ t: 1, sender: 'You', type: 'image', text: 'beach' }, 'en-GB')).toMatch(/^\[01\/01\/1970, \d\d:\d\d:01\] You: <image> beach$/);
+    expect(chatLine({ t: 1, type: 'ptt' })).toMatch(/\] \?: <ptt>$/);
+  });
+  it('makes a safe file name', () => {
+    expect(exportName('a/b:c*?', new Date('2026-12-19T10:00:00Z'))).toBe('WhatsApp chat - a b c - 2026-12-19.txt');
+    expect(exportName('  ', new Date('2026-12-19T10:00:00Z'))).toBe('WhatsApp chat - chat - 2026-12-19.txt');
+  });
+});
+
+describe('ui and updates', () => {
+  it('mergeUi keeps known values only', () => {
+    expect(mergeUi({ theme: 'dark', glass: 'neon', animations: 'yes', extra: 1 })).toEqual({ ...UI_DEFAULTS, theme: 'dark' });
+    expect(mergeUi(null)).toEqual(UI_DEFAULTS);
+  });
+  it('finds the newest published release, honours skip', () => {
+    const releases = parseReleases([
+      { tag_name: 'v0.2.0', html_url: 'u2', draft: false, prerelease: false, assets: [{ name: 'whatsapp-web-enhanced.zip', browser_download_url: 'z2' }] },
+      { tag_name: 'v0.3.0-beta', html_url: 'u3', draft: false, prerelease: true },
+      { tag_name: 'v0.10.0', html_url: 'u10', draft: false, prerelease: false },
+      { tag_name: 'v9.0.0', html_url: 'd', draft: true, prerelease: false },
+    ]);
+    expect(releases.map((r) => r.version)).toEqual(['0.10.0', '0.2.0']);
+    expect(releases[1].zipUrl).toBe('z2');
+    expect(availableUpdate({ releases }, '0.1.0')?.version).toBe('0.10.0');
+    expect(availableUpdate({ releases, skipped: '0.10.0' }, '0.1.0')).toBeUndefined();
+    expect(availableUpdate({ releases }, '0.10.0')).toBeUndefined();
+    expect(compareVersions('1.2', '1.2.0')).toBe(0);
+  });
+  it('every feature sits in a known group, risky ones in "Use with care"', () => {
+    for (const f of FEATURES) {
+      expect(GROUPS.some((g) => g.key === f.group)).toBe(true);
+      expect(f.group === 'risky').toBe(!!f.risky);
+    }
+  });
+});
+

@@ -2,7 +2,7 @@
 // messages, stores the feature health and the messages it saves, and keeps both sides in step.
 
 import { mergeSaved, SAVED_PREFIX, type Saved } from '../shared/logic';
-import { HANDSHAKE, mergeSettings, RETRY, type FromPage, type ToPage } from '../shared/settings';
+import { DEFAULTS, HANDSHAKE, mergeSettings, RETRY, type FeatureKey, type FromPage, type ToPage } from '../shared/settings';
 
 const SAVE_DELAY = 500;
 let port: MessagePort | undefined;
@@ -11,6 +11,11 @@ const post = (m: ToPage) => port?.postMessage(m);
 async function pushSettings() {
   const { settings } = await chrome.storage.sync.get('settings');
   post({ type: 'settings', settings: mergeSettings(settings) });
+}
+
+async function toggle(key: FeatureKey) {
+  const settings = mergeSettings((await chrome.storage.sync.get('settings')).settings);
+  await chrome.storage.sync.set({ settings: { ...settings, [key]: !settings[key] } });
 }
 
 async function pushAll() {
@@ -50,6 +55,7 @@ window.addEventListener(
       if (d?.type === 'health') void chrome.storage.local.set({ health: d.health });
       else if (d?.type === 'save') queueSave(d.entry);
       else if (d?.type === 'watch' && Array.isArray(d.ids)) void chrome.storage.local.set({ watch: d.ids });
+      else if (d?.type === 'toggle' && d.key in DEFAULTS) void toggle(d.key);
     };
     void pushSettings();
     void pushAll();

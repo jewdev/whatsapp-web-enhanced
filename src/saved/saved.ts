@@ -1,6 +1,9 @@
 // Lists the messages the extension kept (chrome.storage.local, one key per message), by chat.
 
 import { SAVED_PREFIX, type Saved } from '../shared/logic';
+import { initTheme } from '../shared/theme';
+
+initTheme(); // Theme only: this page has its own plain style, no glass.
 
 let all: Saved[] = [];
 const q = document.getElementById('q') as HTMLInputElement;

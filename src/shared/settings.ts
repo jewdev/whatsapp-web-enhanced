@@ -7,18 +7,32 @@ export interface FeatureInfo {
   key: FeatureKey;
   label: string;
   hint: string;
+  group: GroupKey;
   /** Changes a limit WhatsApp enforces against spam: off by default, warned about in the popup. */
   risky?: boolean;
 }
 
+/** Settings page sections, in order. `risky` holds the features that lift anti-spam limits. */
+export const GROUPS = [
+  { key: 'messages', label: 'Messages', intro: 'Keep what others delete, edit or send once, and see more about each message.' },
+  { key: 'chats', label: 'Chats', intro: 'Tools for the chat list and the open chat.' },
+  { key: 'privacy', label: 'Privacy', intro: 'Control what others see of you, and what people around you see on your screen.' },
+  { key: 'risky', label: 'Use with care', intro: 'These lift limits WhatsApp uses against spam. Using them a lot can get your account flagged or banned.' },
+] as const;
+export type GroupKey = (typeof GROUPS)[number]['key'];
+
 export const DEFAULTS = {
   keepDeleted: true,
   keepEdited: true,
+  keepViewOnce: false,
   senderDevice: true,
   exactTime: true,
   saveStatus: true,
   onlineAlerts: false,
   mentionAll: true,
+  pinMore: false,
+  exportChat: true,
+  privacyBlur: false,
   hiddenReadTicks: true,
   noReadReceipts: false,
   noStatusSeen: false,
@@ -32,20 +46,24 @@ export type FeatureKey = keyof typeof DEFAULTS;
 export type Settings = Record<FeatureKey, boolean>;
 
 export const FEATURES: FeatureInfo[] = [
-  { key: 'keepDeleted', label: 'Keep deleted messages', hint: 'Messages and statuses deleted for everyone stay, with a note. Includes admin deletes and your own from other devices. Saved for good: see Saved messages.' },
-  { key: 'keepEdited', label: 'Keep edited messages', hint: 'Every earlier text shows on the message, saved for good.' },
-  { key: 'senderDevice', label: 'Show sender device', hint: 'An iPhone, Android or computer icon beside each message.' },
-  { key: 'exactTime', label: 'Exact time', hint: 'Date and time to the second on each message. Hover your own message for when it was delivered and read.' },
-  { key: 'saveStatus', label: 'Save statuses', hint: 'A Save button on photos and videos in the status viewer.' },
-  { key: 'onlineAlerts', label: 'Online alerts', hint: 'Tap the bell in a chat to get a notification when that person comes online, and a green dot in the chat list. May not work while your own online status or last seen is hidden.' },
-  { key: 'mentionAll', label: '@admins', hint: 'Type @admins in a group to mention every admin. For everyone, use WhatsApp\'s own @all.' },
-  { key: 'hiddenReadTicks', label: 'Blue ticks with receipts off', hint: 'See when people read your messages after you turn off read receipts on your phone.' },
-  { key: 'noReadReceipts', label: 'Read without blue ticks', hint: 'Open chats without telling the sender you read them.' },
-  { key: 'noStatusSeen', label: 'View statuses unseen', hint: 'Watch statuses without appearing in the viewer list.' },
-  { key: 'hideTyping', label: 'Hide typing', hint: 'Others don\'t see "typing…" or "recording audio…" from you.' },
-  { key: 'hideOnline', label: 'Hide online', hint: 'Others don\'t see you online while WhatsApp Web is open.' },
-  { key: 'unlimitedForward', label: 'Forward to any number of chats', hint: 'Lifts the limit of 5 chats per forward.', risky: true },
-  { key: 'revokeAnytime', label: 'Delete for everyone anytime', hint: 'Lifts the 60-hour limit on deleting your messages for everyone.', risky: true },
+  { key: 'keepDeleted', group: 'messages', label: 'Keep deleted messages', hint: 'Messages and statuses deleted for everyone stay, with a note. Includes admin deletes and your own from other devices. Saved for good: see Saved messages.' },
+  { key: 'keepEdited', group: 'messages', label: 'Keep edited messages', hint: 'Every earlier text shows on the message, saved for good.' },
+  { key: 'keepViewOnce', group: 'messages', label: 'Keep view-once media', hint: 'View-once photos and videos open like normal ones: as often as you like, with Download. The sender doesn\'t see them as opened.' },
+  { key: 'senderDevice', group: 'messages', label: 'Show sender device', hint: 'An iPhone, Android or computer icon beside each message.' },
+  { key: 'exactTime', group: 'messages', label: 'Exact time', hint: 'Date and time to the second on each message. Hover your own message for when it was delivered and read.' },
+  { key: 'saveStatus', group: 'messages', label: 'Save statuses', hint: 'A Save button on photos and videos in the status viewer.' },
+  { key: 'onlineAlerts', group: 'chats', label: 'Online alerts', hint: 'Tap the bell in a chat to get a notification when that person comes online, and a green dot in the chat list. May not work while your own online status or last seen is hidden.' },
+  { key: 'mentionAll', group: 'chats', label: '@admins', hint: 'Type @admins in a group to mention every admin. For everyone, use WhatsApp\'s own @all.' },
+  { key: 'pinMore', group: 'chats', label: 'Pin up to 20 chats', hint: 'Lifts the limit of 3 pinned chats. Pins sync to your phone.' },
+  { key: 'exportChat', group: 'chats', label: 'Export chat', hint: 'A button in the chat header saves the loaded messages as a text file. Scroll up first to include older ones.' },
+  { key: 'privacyBlur', group: 'privacy', label: 'Privacy blur', hint: 'Blurs names, photos, previews and messages until you point at them. Turn it on and off on WhatsApp Web with Alt+B.' },
+  { key: 'hiddenReadTicks', group: 'privacy', label: 'Blue ticks with receipts off', hint: 'See when people read your messages after you turn off read receipts on your phone.' },
+  { key: 'noReadReceipts', group: 'privacy', label: 'Read without blue ticks', hint: 'Open chats without telling the sender you read them.' },
+  { key: 'noStatusSeen', group: 'privacy', label: 'View statuses unseen', hint: 'Watch statuses without appearing in the viewer list.' },
+  { key: 'hideTyping', group: 'privacy', label: 'Hide typing', hint: 'Others don\'t see "typing…" or "recording audio…" from you.' },
+  { key: 'hideOnline', group: 'privacy', label: 'Hide online', hint: 'Others don\'t see you online while WhatsApp Web is open.' },
+  { key: 'unlimitedForward', group: 'risky', label: 'Forward to any number of chats', hint: 'Lifts the limit of 5 chats per forward.', risky: true },
+  { key: 'revokeAnytime', group: 'risky', label: 'Delete for everyone anytime', hint: 'Lifts the 60-hour limit on deleting your messages for everyone.', risky: true },
 ];
 
 /** Storage may hold a partial or stale object: keep only known keys, fall back to defaults. */
@@ -63,13 +81,25 @@ export function mergeSettings(stored: unknown): Settings {
 /** Feature state the page script reports, shown as a dot in the popup. */
 export type Health = 'loading' | 'on' | 'off' | 'missing' | 'error';
 export type HealthReport = Partial<Record<FeatureKey, Health>>;
+export const HEALTH_TEXT: Record<Health, string> = {
+  loading: 'Loading…',
+  on: 'Working',
+  off: 'Off',
+  missing: 'Broken by a WhatsApp update',
+  error: 'Failed to start',
+};
 
 // Messages over the private MessagePort between content script and page script.
 export type ToPage =
   | { type: 'settings'; settings: Settings }
   | { type: 'saved'; entries: Saved[]; removed?: string[]; all?: boolean }
   | { type: 'watch'; ids: string[] };
-export type FromPage = { type: 'health'; health: HealthReport } | { type: 'save'; entry: Saved } | { type: 'watch'; ids: string[] };
+export type FromPage =
+  | { type: 'health'; health: HealthReport }
+  | { type: 'save'; entry: Saved }
+  | { type: 'watch'; ids: string[] }
+  /** Alt+B on WhatsApp Web flips privacy blur. */
+  | { type: 'toggle'; key: FeatureKey };
 
 /** Window message types of the one-time handshake that hands over the port. */
 export const HANDSHAKE = 'wwe-port';

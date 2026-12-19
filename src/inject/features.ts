@@ -4,7 +4,7 @@
 //
 // Module and export names were checked against live WhatsApp Web in Dec 2026.
 
-import { deviceFromMsgId, editHistory, mentionGroups, msgIdFromDataId, ownMsgKeys, REVOKE_SUBTYPES, serializedIds, type Device, type Saved } from '../shared/logic';
+import { chatLine, deviceFromMsgId, editHistory, exportName, mentionGroups, msgIdFromDataId, ownMsgKeys, REVOKE_SUBTYPES, serializedIds, type Device, type Saved } from '../shared/logic';
 import { getSaved, getWatched, putSaved, setWatched } from './store';
 import type { FeatureKey } from '../shared/settings';
 
@@ -174,6 +174,35 @@ function quoteAs(msg: Mod, key: Mod, body: string) {
 }
 
 const RENDER = 'WAWebMessageProcessRenderable';
+
+/** Put `btn` in the open chat's header, just before Search. False (and `btn` removed) when there is no such header. */
+function inHeader(btn: HTMLElement): boolean {
+  const search = document.querySelector('#main header button[aria-label="Search"], #main header [data-icon="search"]');
+  if (!search) return btn.remove(), false;
+  let slot = search as Element;
+  while (slot.parentElement && slot.parentElement.children.length === 1 && slot.parentElement.tagName !== 'HEADER') slot = slot.parentElement;
+  if (btn.nextElementSibling !== slot) slot.before(btn);
+  return true;
+}
+
+/** Round header button, styled like WhatsApp's own; `cls` names it for the undo. */
+function headerButton(cls: string, svg: string): HTMLButtonElement {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `wwe-head-btn ${cls}`;
+  btn.innerHTML = svg;
+  return btn;
+}
+const HEAD_BTN_CSS = `.wwe-head-btn{width:40px;height:40px;border:0;border-radius:50%;background:none;color:inherit;opacity:.75;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.wwe-head-btn:hover{background:rgba(127,127,127,.15)}`;
+
+/** Add a <style> to the page, return the undo. */
+function addStyle(css: string): Undo {
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.append(style);
+  return () => style.remove();
+}
 
 export const FEATURES: Feature[] = [
   {
@@ -472,6 +501,79 @@ export const FEATURES: Feature[] = [
     },
   },
   {
+    // View-once photos and videos from others render as ordinary media: they open as often as you
+    // like and the viewer has Download. WhatsApp decides through this getter (checked live, Dec 2026);
+    // opening ordinary media sends no "opened" receipt. Already opened ones have no media left to show.
+    key: 'keepViewOnce',
+    needs: { WAWebMsgGetters: 'getIsViewOnce' },
+    enable: (m) =>
+      patch(m.WAWebMsgGetters, 'getIsViewOnce', (orig) =>
+        function (this: unknown, ...args: any[]) {
+          const msg = args[0];
+          const fromMe = msg?.id?.fromMe ?? msg?.attributes?.id?.fromMe;
+          return fromMe === false ? false : orig.apply(this, args);
+        },
+      ),
+  },
+  {
+    // The pin limit for chats is 3, 20 for paid and business accounts; channels keep their own (Dec 2026).
+    key: 'pinMore',
+    needs: { WAWebChatPinBridge: 'getPinLimit', WAWebPinChatLimits: 'MAX_PINNED_CHATS_PREMIUM' },
+    enable: (m) =>
+      patch(m.WAWebChatPinBridge, 'getPinLimit', (orig) =>
+        function (this: unknown, ...args: any[]) {
+          const limit = orig.apply(this, args);
+          return args[0]?.isNewsletter?.() ? limit : Math.max(Number(limit) || 0, m.WAWebPinChatLimits.MAX_PINNED_CHATS_PREMIUM);
+        },
+      ),
+  },
+  {
+    // A download button in the chat header: the messages WhatsApp has loaded for the open chat, as text.
+    key: 'exportChat',
+    needs: { WAWebCollections: 'Chat' },
+    enable: (m) => {
+      const { Chat } = m.WAWebCollections;
+      const unstyle = addStyle(HEAD_BTN_CSS);
+      const btn = headerButton(
+        'wwe-export',
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>',
+      );
+      btn.title = btn.ariaLabel = 'Export loaded messages as text';
+      btn.addEventListener('click', () => {
+        const chat = Chat.getActive();
+        if (!chat) return;
+        const title = chat.formattedTitle || keyString(chat.id).split('@')[0];
+        const lines = ((chat.msgs?.getModelsArray?.() ?? []) as Mod[])
+          .filter((x) => x?.t && !x.isNotification && x.type !== 'e2e_notification' && x.type !== 'notification_template')
+          .sort((a, b) => a.t - b.t)
+          .map((x) => {
+            const shot = snapshot(x);
+            return chatLine({ ...shot, text: shot.text ?? (x.type === 'revoked' ? '🚫 Deleted' : undefined) });
+          });
+        const url = URL.createObjectURL(new Blob([`${title}\n${lines.length} messages\n\n${lines.join('\n')}\n`], { type: 'text/plain;charset=utf-8' }));
+        const a = Object.assign(document.createElement('a'), { href: url, download: exportName(title) });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      });
+      const stop = onDom(() => inHeader(btn));
+      return () => {
+        stop();
+        btn.remove();
+        unstyle();
+      };
+    },
+  },
+  {
+    // Blur what people around you could read; pointing at something shows it. Alt+B (main-world.ts) flips it.
+    key: 'privacyBlur',
+    needs: {},
+    enable: () => {
+      const blur = ['#pane-side [role=row]', '#pane-side [role=listitem]', '#main header', '#main [data-id]', '#main footer [contenteditable]'];
+      return addStyle(`${blur.join(',')}{filter:blur(7px);transition:filter .15s ease}
+${blur.map((s) => `${s}:hover`).join(',')},#main footer [contenteditable]:focus{filter:none}`);
+    },
+  },
+  {
     // A bell in the header of a one-to-one chat. For watched contacts, keep a presence subscription
     // (renewed every few minutes), notify when they come online and mark them in the chat list.
     key: 'onlineAlerts',
@@ -480,8 +582,8 @@ export const FEATURES: Feature[] = [
       const { Presence, Chat } = m.WAWebCollections;
       const createWid = m.WAWebWidFactory.createWid;
       const style = document.createElement('style');
-      style.textContent = `.wwe-bell{width:40px;height:40px;border:0;border-radius:50%;background:none;color:inherit;opacity:.75;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.wwe-bell:hover{background:rgba(127,127,127,.15)}.wwe-bell[aria-pressed=true]{color:#25d366;opacity:1}
+      style.textContent = `${HEAD_BTN_CSS}
+.wwe-bell[aria-pressed=true]{color:#25d366;opacity:1}
 .wwe-online{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#25d366;border:2px solid #fff;box-sizing:border-box}
 .wwe-toast{position:fixed;z-index:10000;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#111b21;color:#fff;font:14px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.3)}`;
       document.head.append(style);
@@ -519,10 +621,7 @@ export const FEATURES: Feature[] = [
       const timers = [setInterval(tick, 5000), setInterval(renew, 4 * 60_000)];
       renew();
 
-      const bell = document.createElement('button');
-      bell.type = 'button';
-      bell.className = 'wwe-bell';
-      bell.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 22a2 2 0 002-2h-4a2 2 0 002 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 00-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>';
+      const bell = headerButton('wwe-bell', '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 22a2 2 0 002-2h-4a2 2 0 002 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 00-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>');
       bell.addEventListener('click', () => {
         const id = keyString(Chat.getActive()?.id);
         const list = getWatched();
@@ -539,12 +638,8 @@ export const FEATURES: Feature[] = [
         // The bell, next to Search, in one-to-one chats only.
         const chat = Chat.getActive();
         const id = chat ? keyString(chat.id) : '';
-        const search = document.querySelector('#main header button[aria-label="Search"], #main header [data-icon="search"]');
-        if (!/@(c\.us|lid)$/.test(id) || !search) bell.remove();
-        else {
-          let slot = search as Element;
-          while (slot.parentElement && slot.parentElement.children.length === 1 && slot.parentElement.tagName !== 'HEADER') slot = slot.parentElement;
-          if (bell.nextElementSibling !== slot) slot.before(bell);
+        if (!/@(c\.us|lid)$/.test(id)) bell.remove();
+        else if (inHeader(bell)) {
           const watching = getWatched().includes(id);
           bell.setAttribute('aria-pressed', String(watching));
           bell.title = bell.ariaLabel = watching ? `Stop online alerts for ${nameOf(id)}` : `Alert me when ${nameOf(id)} comes online`;
