@@ -48,7 +48,7 @@ export type Settings = Record<FeatureKey, boolean>;
 export const FEATURES: FeatureInfo[] = [
   { key: 'keepDeleted', group: 'messages', label: 'Keep deleted messages', hint: 'Messages and statuses deleted for everyone stay, with a note. Includes admin deletes and your own from other devices. Saved for good: see Saved messages.' },
   { key: 'keepEdited', group: 'messages', label: 'Keep edited messages', hint: 'Every earlier text shows on the message, saved for good.' },
-  { key: 'keepViewOnce', group: 'messages', label: 'Keep view-once media', hint: 'When you open a view-once photo or video, a copy is kept: open it again from the message or from Saved messages, and download it.' },
+  { key: 'keepViewOnce', group: 'messages', label: 'Keep view-once media', hint: 'View-once photos and videos open on WhatsApp Web like normal ones: the extension asks your phone to send them here. Works for the last 14 days; your phone must be online.' },
   { key: 'senderDevice', group: 'messages', label: 'Show sender device', hint: 'An iPhone, Android or computer icon beside each message.' },
   { key: 'exactTime', group: 'messages', label: 'Exact time', hint: 'Date and time to the second on each message. Hover your own message for when it was delivered and read.' },
   { key: 'saveStatus', group: 'messages', label: 'Save statuses', hint: 'A Save button on photos and videos in the status viewer.' },
@@ -93,18 +93,13 @@ export const HEALTH_TEXT: Record<Health, string> = {
 export type ToPage =
   | { type: 'settings'; settings: Settings }
   | { type: 'saved'; entries: Saved[]; removed?: string[]; all?: boolean }
-  | { type: 'watch'; ids: string[] }
-  /** Answer to getMedia: the kept copy, or no url when there is none. */
-  | { type: 'media'; id: string; url?: string };
+  | { type: 'watch'; ids: string[] };
 export type FromPage =
   | { type: 'health'; health: HealthReport }
   | { type: 'save'; entry: Saved }
   | { type: 'watch'; ids: string[] }
   /** Alt+B on WhatsApp Web flips privacy blur. */
-  | { type: 'toggle'; key: FeatureKey }
-  /** A view-once photo or video just shown: keep `data` for good. */
-  | { type: 'keepMedia'; entry: Saved; mime: string; data: ArrayBuffer }
-  | { type: 'getMedia'; id: string };
+  | { type: 'toggle'; key: FeatureKey };
 
 /** Window message types of the one-time handshake that hands over the port. */
 export const HANDSHAKE = 'wwe-port';

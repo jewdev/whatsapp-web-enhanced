@@ -5,7 +5,7 @@
 // Module and export names were checked against live WhatsApp Web in Dec 2026.
 
 import { chatLine, deviceFromMsgId, editHistory, exportName, mentionGroups, msgIdFromDataId, ownMsgKeys, REVOKE_SUBTYPES, serializedIds, type Device, type Saved } from '../shared/logic';
-import { getMedia, getSaved, getWatched, keepMedia, putSaved, setWatched } from './store';
+import { getSaved, getWatched, putSaved, setWatched } from './store';
 import type { FeatureKey } from '../shared/settings';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- WhatsApp's internals are untyped */
@@ -507,107 +507,58 @@ export const FEATURES: Feature[] = [
     },
   },
   {
-    // A copy of each view-once photo or video you open. WhatsApp opens them through
-    // Cmd.mediaViewerModal({ msg }) (checked live, Dec 2026); we only note which message that was and
-    // call it unchanged. When the viewer shows its decrypted blob:, the bytes are copied into the
-    // extension's storage. Nothing about the message itself is changed: an earlier version that
-    // made WhatsApp treat view-once as ordinary media (patching getIsViewOnce) logged users out.
+    // WhatsApp sends view-once media to your phone only; WhatsApp Web gets a placeholder
+    // ("view_once_unavailable_fanout"). WhatsApp Web already asks the phone to resend placeholders it
+    // can't read ("Waiting for this message") and skips just this subtype (checked live, Dec 2026).
+    // Ask for these too: the phone answers with the message as an ordinary photo or video, which
+    // WhatsApp Web then shows and stores like any other. Nothing about WhatsApp's own handling is
+    // patched: an earlier version that patched getIsViewOnce logged users out.
     key: 'keepViewOnce',
-    needs: { WAWebCmd: 'Cmd', WAWebMsgGetters: 'getIsViewOnce', WAWebCollections: 'Msg' },
+    needs: { WAWebSendNonMessageDataRequest: 'sendPeerDataOperationRequest', 'WAWebProtobufsE2E.pb': 'Message$PeerDataOperationRequestType', WAWebCollections: 'Msg' },
     enable: (m) => {
-      const { Cmd } = m.WAWebCmd;
-      const { Chat } = m.WAWebCollections;
-      const MAX_BYTES = 64 * 1024 * 1024;
-      let opened: { msg: Mod; at: number } | undefined;
-      const kept = new Set<string>();
-      const isViewOnce = (msg: Mod) => {
-        try {
-          return !!m.WAWebMsgGetters.getIsViewOnce(msg);
-        } catch {
-          return !!(msg?.isViewOnce ?? msg?.attributes?.isViewOnce);
+      const { Msg, Chat } = m.WAWebCollections;
+      const RESEND = m['WAWebProtobufsE2E.pb'].Message$PeerDataOperationRequestType.PLACEHOLDER_MESSAGE_RESEND;
+      const MAX_AGE = 14 * 24 * 3600; // the phone's resend window (WhatsApp's own limit, Dec 2026)
+      const BATCH = 32; // keys per request, as WhatsApp sends them
+      const asked = new Set<string>();
+      let queue: Mod[] = [];
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const flushAsks = () => {
+        timer = undefined;
+        const keys = queue.splice(0);
+        for (let i = 0; i < keys.length; i += BATCH) {
+          try {
+            void Promise.resolve(m.WAWebSendNonMessageDataRequest.sendPeerDataOperationRequest(RESEND, { msgKeys: keys.slice(i, i + BATCH) })).catch((e: unknown) => console.warn('[WWE] view-once resend failed', e));
+          } catch (e) {
+            console.warn('[WWE] view-once resend failed', e);
+          }
         }
       };
-      // Own property over the prototype method: deleting it is the undo.
-      const orig = Cmd.mediaViewerModal;
-      Cmd.mediaViewerModal = function (this: unknown, ...args: any[]) {
-        try {
-          const msg = args[0]?.msg;
-          if (msg?.id?.id && !msg.id.fromMe && isViewOnce(msg)) opened = { msg, at: Date.now() };
-        } catch (e) {
-          console.warn('[WWE]', e);
-        }
-        return orig.apply(this, args);
+      const consider = (msg: Mod) => {
+        const a = msg?.attributes ?? msg;
+        if (a?.subtype !== 'view_once_unavailable_fanout' || a.id?.fromMe || !a.id?.id || asked.has(a.id.id)) return;
+        if (a.t && now() - a.t > MAX_AGE) return;
+        asked.add(a.id.id);
+        queue.push(msg.id ?? a.id);
+        timer ??= setTimeout(flushAsks, 1500); // placeholders arrive in bursts (a chat loading)
       };
-      const capture = (msg: Mod, media: HTMLImageElement | HTMLVideoElement) => {
-        const id: string = msg.id.id;
-        kept.add(id);
-        void fetch(media.currentSrc || media.src)
-          .then((r) => r.blob())
-          .then(async (blob) => {
-            if (blob.size > MAX_BYTES) return console.warn('[WWE] view-once media too big to keep', blob.size);
-            const mime = blob.type || (media instanceof HTMLVideoElement ? 'video/mp4' : 'image/jpeg');
-            keepMedia({ ...snapshot(msg, Chat), id, type: msg.type, viewOnce: true }, mime, await blob.arrayBuffer());
-          })
-          .catch((e) => {
-            kept.delete(id);
-            console.warn('[WWE] could not keep view-once media', e);
-          });
-      };
-      const stopViewer = onDom(() => {
-        if (!opened || Date.now() - opened.at > 30_000 || kept.has(opened.msg.id.id)) return;
-        const media = viewerMedia();
-        if (media) capture(opened.msg, media);
-      }, ['src']);
+      Msg.getModelsArray().forEach(consider);
+      const onAdd = (msg: Mod) => consider(msg);
+      Msg.on('add', onAdd);
 
-      // "Open kept copy" on the bubble, and an overlay to show it.
-      const unstyle = addStyle(`.wwe-vo-open{font:inherit;font-style:normal;padding:0;border:0;background:none;color:#53bdeb;cursor:pointer;text-decoration:underline}
-.wwe-vo{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.85)}
-.wwe-vo img,.wwe-vo video{max-width:92vw;max-height:80vh;border-radius:8px}
-.wwe-vo div{display:flex;gap:8px}.wwe-vo a,.wwe-vo button{padding:8px 16px;border:0;border-radius:16px;background:rgba(255,255,255,.15);color:#fff;font:600 14px system-ui,sans-serif;text-decoration:none;cursor:pointer}`);
-      const show = async (id: string) => {
-        const url = await getMedia(id);
-        const box = document.createElement('div');
-        box.className = 'wwe-vo';
-        box.setAttribute('role', 'dialog');
-        box.ariaLabel = 'Kept view-once media';
-        const close = () => (box.remove(), document.removeEventListener('keydown', onKey, true));
-        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && (e.stopPropagation(), close());
-        if (!url) box.append(Object.assign(document.createElement('p'), { textContent: 'The kept copy is gone (cleared from Saved messages).', style: 'color:#fff' }));
-        else {
-          const video = url.startsWith('data:video');
-          const media = Object.assign(document.createElement(video ? 'video' : 'img'), { src: url }) as HTMLImageElement | HTMLVideoElement;
-          if (media instanceof HTMLVideoElement) media.controls = true;
-          else media.alt = 'View-once photo';
-          const bar = document.createElement('div');
-          bar.append(Object.assign(document.createElement('a'), { href: url, download: `whatsapp-view-once-${id}.${video ? 'mp4' : 'jpg'}`, textContent: '⬇ Download' }));
-          box.append(media, bar);
-        }
-        const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Close' });
-        btn.addEventListener('click', close);
-        (box.lastElementChild?.tagName === 'DIV' ? box.lastElementChild : box).append(btn);
-        box.addEventListener('click', (e) => e.target === box && close());
-        document.addEventListener('keydown', onKey, true);
-        document.body.append(box);
-        btn.focus();
-      };
+      // The answer replaces the placeholder: mark it, and keep its details in Saved messages.
       const unwatch = watchRows((row, id) => {
+        const model = asked.has(id) ? modelFor(Chat, id) : undefined;
+        if (model && model.type !== 'ciphertext' && !getSaved(id)?.viewOnce) putSaved({ ...snapshot(model, Chat), id, viewOnce: true });
         if (!getSaved(id)?.viewOnce || row.querySelector('.wwe-vo-note')) return;
-        const note = addNote(row, 'wwe-vo-note', '👁 View once, copy kept. ');
-        if (!note) return;
-        const open = Object.assign(document.createElement('button'), { type: 'button', className: 'wwe-vo-open', textContent: 'Open copy' });
-        open.addEventListener('click', (e) => {
-          e.stopPropagation();
-          void show(id);
-        });
-        note.append(open);
+        addNote(row, 'wwe-vo-note', '👁 View once, opened here by WhatsApp-Web-Enhanced');
       }, '.wwe-vo-note');
       return () => {
-        delete Cmd.mediaViewerModal;
-        if (Cmd.mediaViewerModal !== orig) Cmd.mediaViewerModal = orig; // it was an own property after all
-        stopViewer();
+        Msg.off('add', onAdd);
+        clearTimeout(timer);
+        timer = undefined;
+        queue = [];
         unwatch();
-        unstyle();
-        document.querySelectorAll('.wwe-vo').forEach((el) => el.remove());
       };
     },
   },

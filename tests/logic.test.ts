@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { chatLine, dataUrl, deviceFromMsgId, editHistory, exportName, mergeSaved, mentionGroups, msgIdFromDataId, ownMsgKeys, serializedIds } from '../src/shared/logic';
+import { describe, expect, it, vi } from 'vitest';
+import { chatLine, deviceFromMsgId, editHistory, exportName, mergeSaved, mentionGroups, msgIdFromDataId, ownMsgKeys, serializedIds } from '../src/shared/logic';
 import { connectStore, getSaved, receiveStore } from '../src/inject/store';
 import { DEFAULTS, FEATURES, GROUPS, mergeSettings } from '../src/shared/settings';
 import { mergeUi, UI_DEFAULTS } from '../src/shared/theme';
@@ -167,25 +167,24 @@ describe('hooks restore originals', () => {
     expect(mod.MULTICAST_LIMIT_GLOBAL).toBe(5);
   });
 
-  it('keepViewOnce only watches the viewer command: calls it unchanged, undo restores the prototype method', () => {
-    const doc = globalThis.document as any;
-    doc.createElement ??= () => ({ remove() {} });
-    doc.head ??= { append() {} };
-    const calls: any[] = [];
-    const proto = { mediaViewerModal(this: unknown, arg: any) { calls.push(arg); return 'shown'; } };
-    const Cmd: Record<string, any> = Object.create(proto);
+  it('keepViewOnce asks the phone to resend view-once placeholders, once each, and stops on undo', async () => {
+    vi.useFakeTimers();
+    const requests: any[] = [];
+    const handlers = new Set<any>();
+    const msg = (id: string, extra: any = {}) => ({ id: { id, fromMe: false }, t: Math.floor(Date.now() / 1000), type: 'ciphertext', subtype: 'view_once_unavailable_fanout', ...extra });
+    const Msg = { getModelsArray: () => [msg('A'), msg('B', { subtype: 'fanout' }), msg('C', { id: { id: 'C', fromMe: true } }), msg('OLD', { t: 1 })], on: (_: string, f: any) => handlers.add(f), off: (_: string, f: any) => handlers.delete(f) };
     const undo = HOOKS.find((h) => h.key === 'keepViewOnce')!.enable({
-      WAWebCmd: { Cmd },
-      WAWebMsgGetters: { getIsViewOnce: (msg: any) => !!msg.isViewOnce },
-      WAWebCollections: { Msg: {}, Chat: { get: () => undefined } },
+      WAWebSendNonMessageDataRequest: { sendPeerDataOperationRequest: (type: any, arg: any) => requests.push([type, arg.msgKeys.map((k: any) => k.id)]) },
+      'WAWebProtobufsE2E.pb': { Message$PeerDataOperationRequestType: { PLACEHOLDER_MESSAGE_RESEND: 7 } },
+      WAWebCollections: { Msg, Chat: { getActive: () => undefined } },
     });
-    const arg = { msg: { id: { id: 'V1', fromMe: false }, isViewOnce: true, type: 'image' } };
-    expect(Cmd.mediaViewerModal(arg)).toBe('shown');
-    expect(calls).toEqual([arg]); // same argument, untouched
-    expect(arg.msg.isViewOnce).toBe(true);
+    handlers.forEach((f) => f(msg('D')));
+    handlers.forEach((f) => f(msg('A'))); // already asked
+    vi.advanceTimersByTime(2000);
+    expect(requests).toEqual([[7, ['A', 'D']]]);
     undo();
-    expect(Object.prototype.hasOwnProperty.call(Cmd, 'mediaViewerModal')).toBe(false);
-    expect(Cmd.mediaViewerModal).toBe(proto.mediaViewerModal);
+    expect(handlers.size).toBe(0);
+    vi.useRealTimers();
   });
 
   it('pinMore raises the chat pin limit, not the channel one', () => {
@@ -196,12 +195,6 @@ describe('hooks restore originals', () => {
     undo();
     expect(bridge.getPinLimit({ isNewsletter: () => false })).toBe(3);
   });
-});
-
-it('dataUrl encodes bytes, also past one chunk', () => {
-  expect(dataUrl(new Uint8Array([104, 105]).buffer, 'text/plain')).toBe('data:text/plain;base64,aGk=');
-  const big = new Uint8Array(0x8000 * 2 + 3).fill(65);
-  expect(dataUrl(big.buffer, 'image/jpeg')).toBe(`data:image/jpeg;base64,${btoa('A'.repeat(big.length))}`);
 });
 
 describe('chat export', () => {

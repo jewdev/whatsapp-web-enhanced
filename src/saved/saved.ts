@@ -1,6 +1,6 @@
 // Lists the messages the extension kept (chrome.storage.local, one key per message), by chat.
 
-import { MEDIA_PREFIX, SAVED_PREFIX, type Saved } from '../shared/logic';
+import { SAVED_PREFIX, type Saved } from '../shared/logic';
 import { initTheme } from '../shared/theme';
 
 initTheme(); // Theme only: this page has its own plain style, no glass.
@@ -27,30 +27,6 @@ function card(m: Saved): HTMLElement {
   if (m.edits?.length) meta.append(el('span', 'tag', m.edits.length > 1 ? `Edited ${m.edits.length} times` : 'Edited'));
   if (m.viewOnce) meta.append(el('span', 'tag', 'View once'));
   box.append(meta);
-  if (m.viewOnce) {
-    // Loaded per card: kept media can be large, so the list itself never reads it.
-    const slot = el('div');
-    box.append(slot);
-    void chrome.storage.local.get(MEDIA_PREFIX + m.id).then((r) => {
-      const url = r[MEDIA_PREFIX + m.id] as string | undefined;
-      if (!url) return slot.append(el('div', 'meta', 'Media not kept.'));
-      const video = url.startsWith('data:video');
-      const media = el(video ? 'video' : 'img', 'thumb') as HTMLImageElement | HTMLVideoElement;
-      media.src = url;
-      if (media instanceof HTMLVideoElement) media.controls = true;
-      else media.alt = 'View-once photo';
-      const a = el('a', '', 'Download');
-      a.href = url;
-      a.download = `whatsapp-view-once-${m.id}.${video ? 'mp4' : 'jpg'}`;
-      slot.append(media, a);
-    });
-  }
-  if (m.thumb) {
-    const img = el('img', 'thumb');
-    img.src = `data:image/jpeg;base64,${m.thumb}`;
-    img.alt = 'Media preview';
-    box.append(img);
-  }
   box.append(el('div', 'text', m.text ?? (m.type && m.type !== 'chat' ? `(${m.type})` : '')));
   if (m.edits?.length) {
     const ol = el('ol', 'edits');
@@ -100,7 +76,7 @@ document.getElementById('export')!.addEventListener('click', () => {
 });
 document.getElementById('clear')!.addEventListener('click', async () => {
   if (!all.length || !confirm(`Delete all ${all.length} saved messages from this browser? This can't be undone. Export first to keep a copy.`)) return;
-  await chrome.storage.local.remove(all.flatMap((m) => [SAVED_PREFIX + m.id, MEDIA_PREFIX + m.id]));
+  await chrome.storage.local.remove(all.map((m) => SAVED_PREFIX + m.id));
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && Object.keys(changes).some((k) => k.startsWith(SAVED_PREFIX))) void load();
