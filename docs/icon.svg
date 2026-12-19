@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="128" height="128">
+  <!-- Same shapes and colors as scripts/icons.mjs draws into public/icons/*.png -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14b8a6" />
+      <stop offset="1" stop-color="#0e74a6" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="96" height="96" rx="22" fill="url(#g)" />
+  <path d="M50 21a27 27 0 1 1-16.6 48.3L22 80l5-20A27 27 0 0 1 50 21Z" fill="#fff" />
+  <rect x="38" y="44.5" width="24" height="7" rx="3" fill="url(#g)" />
+  <rect x="46.5" y="36" width="7" height="24" rx="3" fill="url(#g)" />
+</svg>

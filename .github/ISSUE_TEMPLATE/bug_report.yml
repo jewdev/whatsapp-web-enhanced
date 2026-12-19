@@ -1,0 +1,84 @@
+name: 🐞 Bug report
+description: Something in WhatsApp-Web-Enhanced is broken or stopped working.
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! WhatsApp-Web-Enhanced patches WhatsApp Web's internal modules, so features can break when WhatsApp updates. The settings page marks those as **Broken by a WhatsApp update**. The details below help pin down what changed.
+
+        **Don't paste private messages or phone numbers.** Blur usernames in screenshots if you'd rather not share them.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Feature
+      description: Which feature is affected?
+      options:
+        - Keep deleted, edited or view-once messages
+        - Saved messages page
+        - Sender device or exact time
+        - Save statuses
+        - Online alerts, @admins, pins or chat export
+        - Privacy (blur, read receipts, typing, online)
+        - Forward or delete limits
+        - Settings page or popup
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Which chat or screen were you on (one-to-one, group, statuses) and what did you do?
+      placeholder: |
+        1. Open a group chat
+        2. Someone deletes a message for everyone
+        3. No "Deleted for everyone" note appears
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      description: Shown next to the name on the settings page, or on the extension's card in `chrome://extensions`.
+      placeholder: "0.2.0"
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: "Brave 1.70 on Windows 11"
+    validations:
+      required: true
+
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors
+      description: Optional. Press F12 on WhatsApp Web, open the Console tab, and paste lines starting with [WWE].
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I'm on the latest release.
+          required: true
+        - label: I reloaded WhatsApp Web after installing or updating.
+          required: true
+        - label: I searched existing issues for this problem.
+          required: true
