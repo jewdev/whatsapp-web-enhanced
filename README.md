@@ -87,6 +87,7 @@ Every feature has a switch in the popup and on the settings page, and shows whet
 | **Sender device**: an iPhone, Android or computer icon beside each message | On |
 | **Exact time**: date and time to the second on each message; hover your own message for delivered and read times | On |
 | **Save statuses**: a Save button on photos and videos in the status viewer | On |
+| **Download voice messages**: a Download link on every voice message and audio file, saved as the original file | On |
 
 ### 🗂️ Chats
 
@@ -95,7 +96,8 @@ Every feature has a switch in the popup and on the settings page, and shows whet
 | **Online alerts**: a bell in one-to-one chats; get notified when that person comes online, with a green dot in the chat list | Off |
 | **`@admins`** in groups mentions every admin (for everyone, use WhatsApp's own `@all`) | On |
 | **Pin up to 20 chats** instead of 3 | Off |
-| **Export chat**: a header button saves the loaded messages as a text file | On |
+| **Export chat**: a header button saves the loaded messages as a text file, or as a ZIP with their photos, videos, voice messages and documents | On |
+| **Message a number**: type a phone number above the chat list and its chat opens, without saving the contact | On |
 
 ### 🔒 Privacy
 
@@ -159,6 +161,7 @@ broken. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 - Patches WhatsApp Web's internal modules, which can change with any WhatsApp update.
 - Deleted and edited messages are only caught while WhatsApp Web is open in this browser.
 - View-once media needs your phone online, and works for messages from the last 14 days.
+- Media downloads and ZIP exports fetch from WhatsApp's media servers, which delete old files. Those are left out and listed in the export's `chat.txt`.
 
 ## Disclaimer
 

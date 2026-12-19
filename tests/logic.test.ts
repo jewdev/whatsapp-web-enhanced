@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { chatLine, deviceFromMsgId, editHistory, exportName, mergeSaved, mentionGroups, msgIdFromDataId, ownMsgKeys, serializedIds } from '../src/shared/logic';
+import { chatLine, crc32, extFor, mediaName, phoneDigits, zip, deviceFromMsgId, editHistory, exportName, mergeSaved, mentionGroups, msgIdFromDataId, ownMsgKeys, serializedIds } from '../src/shared/logic';
 import { connectStore, getSaved, receiveStore } from '../src/inject/store';
 import { DEFAULTS, FEATURES, GROUPS, mergeSettings } from '../src/shared/settings';
 import { mergeUi, UI_DEFAULTS } from '../src/shared/theme';
@@ -236,3 +236,39 @@ describe('ui and updates', () => {
   });
 });
 
+
+describe('message a number', () => {
+  it('takes numbers with country code in common formats', () => {
+    expect(phoneDigits('+1 (555) 010-0199')).toBe('15550100199');
+    expect(phoneDigits('00972 50-123-4567')).toBe('972501234567');
+    expect(phoneDigits('972501234567')).toBe('972501234567');
+  });
+  it('refuses what cannot be a number', () => {
+    for (const bad of ['', 'hello', '12345', '0501234567', '+1234567890123456', '12a4567890']) expect(phoneDigits(bad)).toBeNull();
+  });
+});
+
+describe('media export', () => {
+  it('names files by time, type and counter, keeping document names', () => {
+    expect(extFor('audio/ogg; codecs=opus')).toBe('ogg');
+    expect(extFor('image/jpeg')).toBe('jpg');
+    expect(extFor(undefined)).toBe('bin');
+    expect(mediaName({ t: 1766154725, type: 'ptt', mimetype: 'audio/ogg; codecs=opus' }, 3)).toBe('2025-12-19 14-32-05 ptt 3.ogg');
+    expect(mediaName({ t: 1766154725, type: 'document', filename: 'a/b.pdf' }, 1)).toBe('2025-12-19 14-32-05 1 a b.pdf');
+  });
+  it('computes CRC-32', () => {
+    expect(crc32(new TextEncoder().encode('hello'))).toBe(0x3610a686);
+  });
+  it('writes a stored ZIP whose directory lists every file', () => {
+    const files = [{ name: 'chat.txt', data: new TextEncoder().encode('hi') }, { name: 'media/ü.jpg', data: new Uint8Array([255, 216, 255]) }];
+    const z = zip(files);
+    const v = new DataView(z.buffer);
+    expect(v.getUint32(0, true)).toBe(0x04034b50);
+    const end = z.length - 22;
+    expect(v.getUint32(end, true)).toBe(0x06054b50);
+    expect(v.getUint16(end + 10, true)).toBe(2);
+    const dirAt = v.getUint32(end + 16, true);
+    expect(v.getUint32(dirAt, true)).toBe(0x02014b50);
+    expect(v.getUint32(dirAt + 16, true)).toBe(crc32(files[0].data));
+  });
+});

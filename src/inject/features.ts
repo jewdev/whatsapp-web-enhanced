@@ -4,7 +4,7 @@
 //
 // Module and export names were checked against live WhatsApp Web in Dec 2026.
 
-import { chatLine, deviceFromMsgId, editHistory, exportName, mentionGroups, msgIdFromDataId, ownMsgKeys, REVOKE_SUBTYPES, serializedIds, type Device, type Saved } from '../shared/logic';
+import { chatLine, deviceFromMsgId, editHistory, exportName, mediaName, mentionGroups, phoneDigits, zip, msgIdFromDataId, ownMsgKeys, REVOKE_SUBTYPES, serializedIds, type Device, type Saved } from '../shared/logic';
 import { getSaved, getWatched, putSaved, setWatched } from './store';
 import type { FeatureKey } from '../shared/settings';
 
@@ -133,12 +133,18 @@ async function lookup(Msg: Mod, key: Mod): Promise<Mod | undefined> {
 
 const isStatus = (msg: Mod) => [msg?.id?.remote, msg?.from, msg?.protocolMessageKey?.remote].some((x) => x && keyString(x) === STATUS_CHAT);
 
-/** A small italic line at the top of a message bubble. */
-function addNote(row: HTMLElement, cls: string, text: string) {
-  const box =
+/** Where a bubble's content starts: notes and our buttons go first in it. */
+function bubbleBox(row: HTMLElement): Element | null | undefined {
+  return (
     row.querySelector('.copyable-text') ??
     row.querySelector('[data-pre-plain-text]')?.parentElement ??
-    [...row.querySelectorAll('div')].find((el) => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)')?.firstElementChild; // media, deleted
+    [...row.querySelectorAll('div')].find((el) => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)')?.firstElementChild // media, deleted
+  );
+}
+
+/** A small italic line at the top of a message bubble. */
+function addNote(row: HTMLElement, cls: string, text: string) {
+  const box = bubbleBox(row);
   if (!box) return;
   const note = document.createElement('div');
   note.className = cls;
@@ -175,9 +181,9 @@ function quoteAs(msg: Mod, key: Mod, body: string) {
 
 const RENDER = 'WAWebMessageProcessRenderable';
 
-/** Put `btn` in the open chat's header, just before Search. False (and `btn` removed) when there is no such header. */
-function inHeader(btn: HTMLElement): boolean {
-  const search = document.querySelector('#main header button[aria-label="Search"], #main header [data-icon="search"]');
+/** Put `btn` just before the element `before` matches (the open chat's Search by default). False (and `btn` removed) when there is none. */
+function inHeader(btn: HTMLElement, before = '#main header button[aria-label="Search"], #main header [data-icon="search"]'): boolean {
+  const search = document.querySelector(before);
   if (!search) return btn.remove(), false;
   let slot = search as Element;
   while (slot.parentElement && slot.parentElement.children.length === 1 && slot.parentElement.tagName !== 'HEADER') slot = slot.parentElement;
@@ -204,6 +210,68 @@ function viewerMedia(): HTMLImageElement | HTMLVideoElement | null {
     ) ?? null
   );
 }
+
+// Media is stored encrypted on WhatsApp's media servers. The message carries the path and the key:
+// HKDF-SHA256 turns the key into an IV, an AES key and a MAC key; the file is AES-CBC data plus a
+// 10-byte HMAC (WhatsApp's media scheme, checked live Dec 2026). Old media is deleted from the
+// servers (403); WhatsApp Web then has only what it cached, so it is reported as unavailable.
+const MEDIA_INFO: Record<string, string> = {
+  image: 'WhatsApp Image Keys', sticker: 'WhatsApp Image Keys', video: 'WhatsApp Video Keys', gif: 'WhatsApp Video Keys',
+  ptt: 'WhatsApp Audio Keys', audio: 'WhatsApp Audio Keys', document: 'WhatsApp Document Keys',
+};
+const hasMedia = (msg: Mod) => !!(MEDIA_INFO[msg?.type] && msg.mediaKey && msg.directPath);
+async function mediaBytes(msg: Mod): Promise<Uint8Array<ArrayBuffer>> {
+  const res = await fetch(`https://mmg.whatsapp.net${msg.directPath}`);
+  if (!res.ok) throw new Error(res.status === 403 || res.status === 404 ? 'no longer on WhatsApp\'s servers' : `HTTP ${res.status}`);
+  const file = new Uint8Array(await res.arrayBuffer());
+  const raw = Uint8Array.from(atob(msg.mediaKey), (c) => c.charCodeAt(0));
+  const base = await crypto.subtle.importKey('raw', raw, 'HKDF', false, ['deriveBits']);
+  const keys = new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode(MEDIA_INFO[msg.type]) }, base, 112 * 8));
+  const iv = keys.slice(0, 16);
+  const data = file.slice(0, -10);
+  const mac = await crypto.subtle.importKey('raw', keys.slice(48, 80), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', mac, new Uint8Array([...iv, ...data])));
+  if (sig.slice(0, 10).some((b, i) => b !== file[file.length - 10 + i])) throw new Error('damaged download');
+  const aes = await crypto.subtle.importKey('raw', keys.slice(16, 48), 'AES-CBC', false, ['decrypt']);
+  return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, aes, data));
+}
+
+/** Save `blob` as a download named `name`. */
+function saveBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
+
+/** The chat's loaded messages worth exporting, oldest first. */
+const exportable = (chat: Mod) =>
+  ((chat.msgs?.getModelsArray?.() ?? []) as Mod[]).filter((x) => x?.t && !x.isNotification && x.type !== 'e2e_notification' && x.type !== 'notification_template').sort((a, b) => a.t - b.t);
+
+/** A small menu or panel under `anchor`; closes on Escape or a click outside. Returns the close function. */
+function popover(anchor: HTMLElement, content: HTMLElement): () => void {
+  document.querySelector('.wwe-pop')?.dispatchEvent(new Event('wwe-close'));
+  const dark = document.body.classList.contains('dark') || matchMedia('(prefers-color-scheme: dark)').matches;
+  const pop = document.createElement('div');
+  pop.className = 'wwe-pop';
+  pop.style.cssText = `position:fixed;z-index:10000;min-width:220px;padding:6px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font:14px system-ui,sans-serif;background:${dark ? '#233138' : '#fff'};color:${dark ? '#e9edef' : '#111b21'}`;
+  pop.append(content);
+  document.body.append(pop);
+  const r = anchor.getBoundingClientRect();
+  pop.style.top = `${r.bottom + 6}px`;
+  pop.style.left = `${Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.right - pop.offsetWidth))}px`;
+  const close = () => {
+    pop.remove();
+    removeEventListener('pointerdown', outside, true);
+    removeEventListener('keydown', esc, true);
+  };
+  const outside = (e: Event) => !pop.contains(e.target as Node) && !anchor.contains(e.target as Node) && close();
+  const esc = (e: KeyboardEvent) => e.key === 'Escape' && (e.stopPropagation(), close());
+  addEventListener('pointerdown', outside, true);
+  addEventListener('keydown', esc, true);
+  pop.addEventListener('wwe-close', close);
+  return close;
+}
+const POP_ITEM = 'display:block;width:100%;padding:9px 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer';
 
 /** Add a <style> to the page, return the undo. */
 function addStyle(css: string): Undo {
@@ -585,27 +653,171 @@ export const FEATURES: Feature[] = [
         'wwe-export',
         '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>',
       );
-      btn.title = btn.ariaLabel = 'Export loaded messages as text';
-      btn.addEventListener('click', () => {
+      btn.title = btn.ariaLabel = 'Export chat';
+      let busy = false;
+      const title = (chat: Mod) => chat.formattedTitle || keyString(chat.id).split('@')[0];
+      const textOnly = () => {
         const chat = Chat.getActive();
         if (!chat) return;
-        const title = chat.formattedTitle || keyString(chat.id).split('@')[0];
-        const lines = ((chat.msgs?.getModelsArray?.() ?? []) as Mod[])
-          .filter((x) => x?.t && !x.isNotification && x.type !== 'e2e_notification' && x.type !== 'notification_template')
-          .sort((a, b) => a.t - b.t)
-          .map((x) => {
+        const lines = exportable(chat).map((x) => {
+          const shot = snapshot(x);
+          return chatLine({ ...shot, text: shot.text ?? (x.type === 'revoked' ? '🚫 Deleted' : undefined) });
+        });
+        saveBlob(new Blob([`${title(chat)}\n${lines.length} messages\n\n${lines.join('\n')}\n`], { type: 'text/plain;charset=utf-8' }), exportName(title(chat)));
+      };
+      // The text plus each photo, video, voice message and document, downloaded and decrypted one by one.
+      const withMedia = async () => {
+        const chat = Chat.getActive();
+        if (!chat || busy) return;
+        busy = true;
+        const msgs = exportable(chat);
+        const media = msgs.filter(hasMedia);
+        const files: { name: string; data: Uint8Array }[] = [];
+        const missing: string[] = [];
+        const names = new Map<Mod, string>();
+        let done = 0;
+        try {
+          for (const x of media) {
+            btn.title = `Exporting media ${++done} of ${media.length}…`;
+            btn.style.opacity = '1';
+            const name = `media/${mediaName(x, done)}`;
+            try {
+              files.push({ name, data: await mediaBytes(x) });
+              names.set(x, name);
+            } catch (e) {
+              missing.push(`${name}: ${(e as Error).message}`);
+            }
+          }
+          const lines = msgs.map((x) => {
             const shot = snapshot(x);
-            return chatLine({ ...shot, text: shot.text ?? (x.type === 'revoked' ? '🚫 Deleted' : undefined) });
+            const file = names.get(x);
+            const tag = file ? ` <attached: ${file}>` : hasMedia(x) ? ' <media not available>' : '';
+            return chatLine({ ...shot, text: (shot.text ?? (x.type === 'revoked' ? '🚫 Deleted' : '')) + tag });
           });
-        const url = URL.createObjectURL(new Blob([`${title}\n${lines.length} messages\n\n${lines.join('\n')}\n`], { type: 'text/plain;charset=utf-8' }));
-        const a = Object.assign(document.createElement('a'), { href: url, download: exportName(title) });
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+          const head = `${title(chat)}\n${lines.length} messages, ${files.length} of ${media.length} media files\n`;
+          const gone = missing.length ? `\nMedia not included:\n${missing.join('\n')}\n` : '';
+          files.unshift({ name: 'chat.txt', data: new TextEncoder().encode(`${head}\n${lines.join('\n')}\n${gone}`) });
+          saveBlob(new Blob([zip(files)], { type: 'application/zip' }), exportName(title(chat), new Date(), 'zip'));
+        } finally {
+          busy = false;
+          btn.title = 'Export chat';
+          btn.style.opacity = '';
+        }
+      };
+      btn.addEventListener('click', () => {
+        if (busy) return;
+        const menu = document.createElement('div');
+        const item = (label: string, run: () => void) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = label;
+          b.style.cssText = POP_ITEM;
+          b.onmouseenter = () => (b.style.background = 'rgba(127,127,127,.15)');
+          b.onmouseleave = () => (b.style.background = 'none');
+          b.addEventListener('click', () => (close(), run()));
+          menu.append(b);
+        };
+        item('Text only (.txt)', textOnly);
+        item('With photos, videos and voice (.zip)', () => void withMedia());
+        const close = popover(btn, menu);
       });
       const stop = onDom(() => inHeader(btn));
       return () => {
         stop();
         btn.remove();
+        unstyle();
+      };
+    },
+  },
+  {
+    // A download button at the top of every voice message and audio file in the open chat.
+    key: 'voiceDownload',
+    needs: { WAWebCollections: 'Chat' },
+    enable: (m) => {
+      const { Chat } = m.WAWebCollections;
+      const unwatch = watchRows((row, id) => {
+        if (row.querySelector('.wwe-voice-dl')) return;
+        const model = modelFor(Chat, id);
+        if ((model?.type !== 'ptt' && model?.type !== 'audio') || !hasMedia(model)) return;
+        const box = bubbleBox(row);
+        if (!box) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'wwe-voice-dl';
+        btn.textContent = model.type === 'ptt' ? '⬇ Download voice message' : '⬇ Download audio';
+        btn.style.cssText = 'display:block;margin:0 0 4px;padding:0;border:0;background:none;color:inherit;opacity:.7;font:600 12px system-ui,sans-serif;cursor:pointer';
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const label = btn.textContent;
+          btn.textContent = 'Downloading…';
+          try {
+            saveBlob(new Blob([await mediaBytes(model)], { type: String(model.mimetype || 'audio/ogg').split(';')[0] }), mediaName({ ...model, t: model.t }, 1));
+            btn.textContent = label;
+          } catch (err) {
+            btn.textContent = `Can't download: ${(err as Error).message}`;
+          }
+        });
+        box.prepend(btn);
+      }, '.wwe-voice-dl');
+      return unwatch;
+    },
+  },
+  {
+    // A button in the chat list header: type a phone number with country code, and its chat opens,
+    // without saving the number as a contact.
+    key: 'messageNumber',
+    needs: { WAWebWidFactory: 'createWid', WAWebQueryExistsJob: 'queryWidExists', WAWebFindChatAction: 'findOrCreateLatestChat', WAWebCmd: 'Cmd' },
+    enable: (m) => {
+      const unstyle = addStyle(HEAD_BTN_CSS);
+      const btn = headerButton(
+        'wwe-number',
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l1.5 4-2 1.3a10 10 0 0 0 4.2 4.2L13 11.5l4 1.5v3a2 2 0 0 1-2 2A13 13 0 0 1 3 6a2 2 0 0 1 2-2Z"/><path d="M15 4h6M18 1v6"/></svg>',
+      );
+      btn.title = btn.ariaLabel = 'Message a number';
+      const open = async (typed: string): Promise<string | null> => {
+        const digits = phoneDigits(typed);
+        if (!digits) return 'Type the full number with country code, like +1 555 010 0199.';
+        let wid: Mod;
+        try {
+          wid = m.WAWebWidFactory.createWid(`${digits}@c.us`);
+        } catch {
+          return 'That number isn’t valid.';
+        }
+        const found = await m.WAWebQueryExistsJob.queryWidExists(wid);
+        if (!found?.wid) return 'This number isn’t on WhatsApp.';
+        const res = await m.WAWebFindChatAction.findOrCreateLatestChat(found.wid);
+        await m.WAWebCmd.Cmd.openChatBottom({ chat: res?.chat ?? res });
+        return null;
+      };
+      btn.addEventListener('click', () => {
+        const form = document.createElement('form');
+        form.style.cssText = 'display:flex;flex-direction:column;gap:8px;padding:8px;width:260px';
+        form.innerHTML = '<b style="font-weight:600">Message a number</b><input type="tel" autocomplete="off" placeholder="+1 555 010 0199" style="padding:8px 10px;border:1px solid rgba(127,127,127,.4);border-radius:8px;background:transparent;color:inherit;font:inherit"><span class="wwe-number-err" style="font-size:12.5px;color:#f15c6d" hidden></span><button type="submit" style="padding:8px;border:0;border-radius:18px;background:#00a884;color:#111b21;font:600 14px system-ui,sans-serif;cursor:pointer">Open chat</button>';
+        const input = form.querySelector('input')!;
+        const err = form.querySelector<HTMLElement>('.wwe-number-err')!;
+        const submit = form.querySelector('button')!;
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          submit.disabled = true;
+          try {
+            const problem = await open(input.value);
+            if (!problem) return close();
+            err.textContent = problem;
+          } catch (x) {
+            console.warn('[WWE] open chat failed', x);
+            err.textContent = 'Couldn’t open that chat.';
+          }
+          err.hidden = false;
+          submit.disabled = false;
+        });
+        const close = popover(btn, form);
+        input.focus();
+      });
+      const stop = onDom(() => inHeader(btn, '#side header [aria-label="New chat"], header [aria-label="New chat"]'));
+      return () => {
+        stop();
+        btn.remove();
+        document.querySelector('.wwe-pop')?.dispatchEvent(new Event('wwe-close'));
         unstyle();
       };
     },
