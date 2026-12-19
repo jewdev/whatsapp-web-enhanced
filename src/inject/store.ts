@@ -33,6 +33,9 @@ export function receiveStore(m: ToPage) {
     }
   } else if (m.type === 'watch') {
     watched = m.ids;
+  } else if (m.type === 'media') {
+    mediaWaits.get(m.id)?.(m.url);
+    mediaWaits.delete(m.id);
   }
 }
 
@@ -45,6 +48,22 @@ export function putSaved(entry: Saved) {
 
 /** Flip a feature's setting (its own hotkey, e.g. Alt+B for privacy blur). */
 export const toggleFeature = (key: FeatureKey) => post({ type: 'toggle', key });
+
+const mediaWaits = new Map<string, (url: string | undefined) => void>();
+/** The kept copy of a view-once message, as a data: URL. */
+export function getMedia(id: string): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    mediaWaits.get(id)?.(undefined);
+    mediaWaits.set(id, resolve);
+    post({ type: 'getMedia', id });
+  });
+}
+
+/** Keep a view-once photo or video (the bytes move to the content script). */
+export function keepMedia(entry: Saved, mime: string, data: ArrayBuffer) {
+  saved.set(entry.id, mergeSaved(saved.get(entry.id), { ...entry, viewOnce: true }));
+  if (send) send({ type: 'keepMedia', entry, mime, data });
+}
 
 export const getWatched = (): readonly string[] => watched;
 

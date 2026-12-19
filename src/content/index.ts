@@ -1,7 +1,7 @@
 // Isolated-world bridge: takes the page script's private port, sends it the settings and the saved
 // messages, stores the feature health and the messages it saves, and keeps both sides in step.
 
-import { mergeSaved, SAVED_PREFIX, type Saved } from '../shared/logic';
+import { dataUrl, MEDIA_PREFIX, mergeSaved, SAVED_PREFIX, type Saved } from '../shared/logic';
 import { DEFAULTS, HANDSHAKE, mergeSettings, RETRY, type FeatureKey, type FromPage, type ToPage } from '../shared/settings';
 
 const SAVE_DELAY = 500;
@@ -56,6 +56,12 @@ window.addEventListener(
       else if (d?.type === 'save') queueSave(d.entry);
       else if (d?.type === 'watch' && Array.isArray(d.ids)) void chrome.storage.local.set({ watch: d.ids });
       else if (d?.type === 'toggle' && d.key in DEFAULTS) void toggle(d.key);
+      else if (d?.type === 'keepMedia' && d.entry?.id && d.data instanceof ArrayBuffer) {
+        void chrome.storage.local.set({ [MEDIA_PREFIX + d.entry.id]: dataUrl(d.data, d.mime) }).then(() => queueSave({ ...d.entry, viewOnce: true }));
+      } else if (d?.type === 'getMedia' && typeof d.id === 'string') {
+        const key = MEDIA_PREFIX + d.id;
+        void chrome.storage.local.get(key).then((r) => post({ type: 'media', id: d.id, url: r[key] as string | undefined }));
+      }
     };
     void pushSettings();
     void pushAll();

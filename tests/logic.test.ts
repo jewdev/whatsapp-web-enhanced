@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chatLine, deviceFromMsgId, editHistory, exportName, mergeSaved, mentionGroups, msgIdFromDataId, ownMsgKeys, serializedIds } from '../src/shared/logic';
+import { chatLine, dataUrl, deviceFromMsgId, editHistory, exportName, mergeSaved, mentionGroups, msgIdFromDataId, ownMsgKeys, serializedIds } from '../src/shared/logic';
 import { connectStore, getSaved, receiveStore } from '../src/inject/store';
 import { DEFAULTS, FEATURES, GROUPS, mergeSettings } from '../src/shared/settings';
 import { mergeUi, UI_DEFAULTS } from '../src/shared/theme';
@@ -167,6 +167,27 @@ describe('hooks restore originals', () => {
     expect(mod.MULTICAST_LIMIT_GLOBAL).toBe(5);
   });
 
+  it('keepViewOnce only watches the viewer command: calls it unchanged, undo restores the prototype method', () => {
+    const doc = globalThis.document as any;
+    doc.createElement ??= () => ({ remove() {} });
+    doc.head ??= { append() {} };
+    const calls: any[] = [];
+    const proto = { mediaViewerModal(this: unknown, arg: any) { calls.push(arg); return 'shown'; } };
+    const Cmd: Record<string, any> = Object.create(proto);
+    const undo = HOOKS.find((h) => h.key === 'keepViewOnce')!.enable({
+      WAWebCmd: { Cmd },
+      WAWebMsgGetters: { getIsViewOnce: (msg: any) => !!msg.isViewOnce },
+      WAWebCollections: { Msg: {}, Chat: { get: () => undefined } },
+    });
+    const arg = { msg: { id: { id: 'V1', fromMe: false }, isViewOnce: true, type: 'image' } };
+    expect(Cmd.mediaViewerModal(arg)).toBe('shown');
+    expect(calls).toEqual([arg]); // same argument, untouched
+    expect(arg.msg.isViewOnce).toBe(true);
+    undo();
+    expect(Object.prototype.hasOwnProperty.call(Cmd, 'mediaViewerModal')).toBe(false);
+    expect(Cmd.mediaViewerModal).toBe(proto.mediaViewerModal);
+  });
+
   it('pinMore raises the chat pin limit, not the channel one', () => {
     const bridge: Record<string, any> = { getPinLimit: (c: any) => (c.isNewsletter() ? 2 : 3) };
     const undo = HOOKS.find((h) => h.key === 'pinMore')!.enable({ WAWebChatPinBridge: bridge, WAWebPinChatLimits: { MAX_PINNED_CHATS_PREMIUM: 20 } });
@@ -175,6 +196,12 @@ describe('hooks restore originals', () => {
     undo();
     expect(bridge.getPinLimit({ isNewsletter: () => false })).toBe(3);
   });
+});
+
+it('dataUrl encodes bytes, also past one chunk', () => {
+  expect(dataUrl(new Uint8Array([104, 105]).buffer, 'text/plain')).toBe('data:text/plain;base64,aGk=');
+  const big = new Uint8Array(0x8000 * 2 + 3).fill(65);
+  expect(dataUrl(big.buffer, 'image/jpeg')).toBe(`data:image/jpeg;base64,${btoa('A'.repeat(big.length))}`);
 });
 
 describe('chat export', () => {

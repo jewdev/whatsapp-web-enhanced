@@ -1,6 +1,6 @@
 // Lists the messages the extension kept (chrome.storage.local, one key per message), by chat.
 
-import { SAVED_PREFIX, type Saved } from '../shared/logic';
+import { MEDIA_PREFIX, SAVED_PREFIX, type Saved } from '../shared/logic';
 import { initTheme } from '../shared/theme';
 
 initTheme(); // Theme only: this page has its own plain style, no glass.
@@ -25,7 +25,26 @@ function card(m: Saved): HTMLElement {
   if (m.status) meta.append(el('span', 'tag', 'Status'));
   if (m.deleted) meta.append(el('span', 'tag deleted', `${m.deleted.by === 'admin' ? 'Deleted by an admin' : 'Deleted'}${m.deleted.at ? ` ${when(m.deleted.at)}` : ''}`));
   if (m.edits?.length) meta.append(el('span', 'tag', m.edits.length > 1 ? `Edited ${m.edits.length} times` : 'Edited'));
+  if (m.viewOnce) meta.append(el('span', 'tag', 'View once'));
   box.append(meta);
+  if (m.viewOnce) {
+    // Loaded per card: kept media can be large, so the list itself never reads it.
+    const slot = el('div');
+    box.append(slot);
+    void chrome.storage.local.get(MEDIA_PREFIX + m.id).then((r) => {
+      const url = r[MEDIA_PREFIX + m.id] as string | undefined;
+      if (!url) return slot.append(el('div', 'meta', 'Media not kept.'));
+      const video = url.startsWith('data:video');
+      const media = el(video ? 'video' : 'img', 'thumb') as HTMLImageElement | HTMLVideoElement;
+      media.src = url;
+      if (media instanceof HTMLVideoElement) media.controls = true;
+      else media.alt = 'View-once photo';
+      const a = el('a', '', 'Download');
+      a.href = url;
+      a.download = `whatsapp-view-once-${m.id}.${video ? 'mp4' : 'jpg'}`;
+      slot.append(media, a);
+    });
+  }
   if (m.thumb) {
     const img = el('img', 'thumb');
     img.src = `data:image/jpeg;base64,${m.thumb}`;
@@ -45,7 +64,7 @@ function card(m: Saved): HTMLElement {
 function render() {
   const term = q.value.trim().toLowerCase();
   const items = all
-    .filter((m) => show.value === 'all' || (show.value === 'deleted' ? m.deleted : m.edits?.length))
+    .filter((m) => show.value === 'all' || (show.value === 'deleted' ? m.deleted : show.value === 'viewOnce' ? m.viewOnce : m.edits?.length))
     .filter((m) => !term || [m.text, m.sender, m.chatName, ...(m.edits ?? []).map((e) => e.text)].some((s) => s?.toLowerCase().includes(term)))
     .sort((a, b) => (b.deleted?.at ?? b.t ?? 0) - (a.deleted?.at ?? a.t ?? 0));
   const chats = new Map<string, Saved[]>();
@@ -64,8 +83,9 @@ function render() {
 }
 
 async function load() {
-  const stored = await chrome.storage.local.get(null);
-  all = Object.keys(stored).filter((k) => k.startsWith(SAVED_PREFIX)).map((k) => stored[k] as Saved);
+  const keys = ((await chrome.storage.local.getKeys?.()) ?? Object.keys(await chrome.storage.local.get(null))).filter((k) => k.startsWith(SAVED_PREFIX));
+  const stored = await chrome.storage.local.get(keys);
+  all = keys.map((k) => stored[k] as Saved).filter(Boolean);
   render();
 }
 
@@ -80,7 +100,7 @@ document.getElementById('export')!.addEventListener('click', () => {
 });
 document.getElementById('clear')!.addEventListener('click', async () => {
   if (!all.length || !confirm(`Delete all ${all.length} saved messages from this browser? This can't be undone. Export first to keep a copy.`)) return;
-  await chrome.storage.local.remove(all.map((m) => SAVED_PREFIX + m.id));
+  await chrome.storage.local.remove(all.flatMap((m) => [SAVED_PREFIX + m.id, MEDIA_PREFIX + m.id]));
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && Object.keys(changes).some((k) => k.startsWith(SAVED_PREFIX))) void load();

@@ -14,7 +14,7 @@ export interface FeatureInfo {
 
 /** Settings page sections, in order. `risky` holds the features that lift anti-spam limits. */
 export const GROUPS = [
-  { key: 'messages', label: 'Messages', intro: 'Keep what others delete or edit, and see more about each message.' },
+  { key: 'messages', label: 'Messages', intro: 'Keep what others delete, edit or send once, and see more about each message.' },
   { key: 'chats', label: 'Chats', intro: 'Tools for the chat list and the open chat.' },
   { key: 'privacy', label: 'Privacy', intro: 'Control what others see of you, and what people around you see on your screen.' },
   { key: 'risky', label: 'Use with care', intro: 'These lift limits WhatsApp uses against spam. Using them a lot can get your account flagged or banned.' },
@@ -24,6 +24,7 @@ export type GroupKey = (typeof GROUPS)[number]['key'];
 export const DEFAULTS = {
   keepDeleted: true,
   keepEdited: true,
+  keepViewOnce: false,
   senderDevice: true,
   exactTime: true,
   saveStatus: true,
@@ -47,6 +48,7 @@ export type Settings = Record<FeatureKey, boolean>;
 export const FEATURES: FeatureInfo[] = [
   { key: 'keepDeleted', group: 'messages', label: 'Keep deleted messages', hint: 'Messages and statuses deleted for everyone stay, with a note. Includes admin deletes and your own from other devices. Saved for good: see Saved messages.' },
   { key: 'keepEdited', group: 'messages', label: 'Keep edited messages', hint: 'Every earlier text shows on the message, saved for good.' },
+  { key: 'keepViewOnce', group: 'messages', label: 'Keep view-once media', hint: 'When you open a view-once photo or video, a copy is kept: open it again from the message or from Saved messages, and download it.' },
   { key: 'senderDevice', group: 'messages', label: 'Show sender device', hint: 'An iPhone, Android or computer icon beside each message.' },
   { key: 'exactTime', group: 'messages', label: 'Exact time', hint: 'Date and time to the second on each message. Hover your own message for when it was delivered and read.' },
   { key: 'saveStatus', group: 'messages', label: 'Save statuses', hint: 'A Save button on photos and videos in the status viewer.' },
@@ -91,13 +93,18 @@ export const HEALTH_TEXT: Record<Health, string> = {
 export type ToPage =
   | { type: 'settings'; settings: Settings }
   | { type: 'saved'; entries: Saved[]; removed?: string[]; all?: boolean }
-  | { type: 'watch'; ids: string[] };
+  | { type: 'watch'; ids: string[] }
+  /** Answer to getMedia: the kept copy, or no url when there is none. */
+  | { type: 'media'; id: string; url?: string };
 export type FromPage =
   | { type: 'health'; health: HealthReport }
   | { type: 'save'; entry: Saved }
   | { type: 'watch'; ids: string[] }
   /** Alt+B on WhatsApp Web flips privacy blur. */
-  | { type: 'toggle'; key: FeatureKey };
+  | { type: 'toggle'; key: FeatureKey }
+  /** A view-once photo or video just shown: keep `data` for good. */
+  | { type: 'keepMedia'; entry: Saved; mime: string; data: ArrayBuffer }
+  | { type: 'getMedia'; id: string };
 
 /** Window message types of the one-time handshake that hands over the port. */
 export const HANDSHAKE = 'wwe-port';

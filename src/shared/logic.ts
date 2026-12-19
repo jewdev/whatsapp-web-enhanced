@@ -64,9 +64,21 @@ export interface Saved {
   /** Earlier texts, oldest first. */
   edits?: { text: string; at: number }[];
   deleted?: { by: 'sender' | 'admin'; at: number };
+  /** A view-once photo or video; the media itself is stored under MEDIA_PREFIX + id. */
+  viewOnce?: boolean;
 }
 
 export const SAVED_PREFIX = 'wwe.m.';
+/** Kept view-once media, as a data: URL, one key per message. */
+export const MEDIA_PREFIX = 'wwe.vo.';
+
+/** ArrayBuffer -> data: URL, in chunks (one String.fromCharCode call per byte overflows the stack). */
+export function dataUrl(data: ArrayBuffer, mime: string): string {
+  const bytes = new Uint8Array(data);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return `data:${mime || 'application/octet-stream'};base64,${btoa(bin)}`;
+}
 
 /** Fold `next` into `prev`: new non-empty fields win, edits add up (repeats skipped), the first delete stays. */
 export function mergeSaved(prev: Saved | undefined, next: Saved): Saved {
