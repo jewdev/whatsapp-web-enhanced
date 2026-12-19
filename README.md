@@ -30,7 +30,8 @@
 
 ## See it in action
 
-<a href="docs/whatsapp-web-enhanced-promo.mp4"><img src="docs/whatsapp-web-enhanced-promo-poster.jpg" alt="Watch the promo video" width="100%"></a>
+<!-- markdownlint-disable-next-line MD034 -- GitHub embeds the video only from a bare URL -->
+https://github.com/user-attachments/assets/791679c6-9f4d-4673-aa29-e3994ed607bd
 
 <sub>The chats in the video are a recreation with fictional people. The extension's pages are real. Source in [promo/](promo/).</sub>
 
