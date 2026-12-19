@@ -1,0 +1,192 @@
+/* WhatsApp-Web-Enhanced promo: composition styles. */
+
+:root {
+  --display: 'Segoe UI Variable Display', 'SF Pro Display', -apple-system, 'Segoe UI', Inter, Roboto, sans-serif;
+  --text: 'Segoe UI Variable Text', 'SF Pro Text', -apple-system, 'Segoe UI', Inter, Roboto, sans-serif;
+  --bg: #05060b;
+  --ink: #f2f4fa;
+  --ink-2: #b9bfcf;
+  --ink-3: #8a90a3;
+  --brand-from: #14b8a6;
+  --brand-to: #0e74a6;
+  --accent: #2dd4bf;
+  --ok: #5ee39a;
+  --risk: #ff8a7a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); overflow: hidden; }
+body { font: 15px/1.45 var(--text); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); transform-origin: 0 0; }
+.preview #stage { position: absolute; left: 0; top: 0; }
+
+/* ---------------- background field ---------------- */
+.bg { position: absolute; inset: 0; overflow: hidden; }
+.bg__pool { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+.bg__pool--a { width: 1100px; height: 1100px; background: rgb(20 184 166 / 0.26); }
+.bg__pool--b { width: 900px; height: 900px; background: rgb(6 182 212 / 0.22); }
+.bg__pool--c { width: 800px; height: 800px; background: rgb(99 102 241 / 0.16); }
+.bg__lattice {
+  position: absolute; inset: -40px;
+  background-image: radial-gradient(circle at center, rgb(255 255 255 / 0.07) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 85%);
+}
+.bg__vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 80% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55)); }
+
+.scene { position: absolute; inset: 0; display: none; will-change: opacity, transform, filter; }
+.abs { position: absolute; }
+
+/* ---------------- captions ---------------- */
+.cap { position: absolute; width: 560px; }
+.cap__eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-bottom: 22px; padding: 8px 16px 8px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  color: var(--ink-2); font: 600 17px/1 var(--text); letter-spacing: 0.01em;
+}
+.cap__eyebrow i {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px;
+  background: rgb(45 212 191 / 0.18); color: #5eead4;
+}
+.cap__title { margin: 0; font: 680 78px/1.02 var(--display); letter-spacing: -0.035em; color: var(--ink); }
+.cap__title .w { display: inline-block; white-space: pre; }
+.cap__sub { margin: 26px 0 0; font: 450 26px/1.4 var(--text); color: var(--ink-2); max-width: 520px; letter-spacing: -0.005em; }
+.accent { color: #5eead4; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px;
+  border-radius: 999px; background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  font: 600 18px/1 var(--text); color: var(--ink);
+}
+
+/* ---------------- cursor ---------------- */
+.cursor { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 50; pointer-events: none; filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.5)); }
+.cursor svg { position: absolute; left: 0; top: 0; }
+.cursor__ring { position: absolute; left: -17px; top: -18px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.9); opacity: 0; }
+
+/* ---------------- browser window ---------------- */
+.win {
+  position: absolute; overflow: hidden; border-radius: 14px; background: #000;
+  box-shadow: 0 60px 140px -40px rgb(0 0 0 / 0.9), 0 30px 60px -30px rgb(20 110 120 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.09);
+  display: flex; flex-direction: column; font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+.win__tabs { display: flex; align-items: flex-end; height: 40px; padding: 0 0 0 10px; background: #1b1b1f; color: #c8c8cc; flex: none; }
+.win__tab {
+  display: flex; align-items: center; gap: 10px; width: 240px; height: 32px; padding: 0 10px 0 12px;
+  border-radius: 10px 10px 0 0; background: #2a2a2f; font-size: 12.5px; color: #e9e9ec;
+}
+.win__tab span { flex: 1; overflow: hidden; white-space: nowrap; }
+.win__fav { width: 16px; height: 16px; border-radius: 50%; background: #25a35a; flex: none !important; }
+.win__plus { display: grid; place-items: center; width: 32px; height: 32px; color: #9a9aa0; }
+.win__ctrls { margin-left: auto; display: flex; align-self: stretch; }
+.win__ctrls span { display: grid; place-items: center; width: 46px; color: #b0b0b6; }
+.win__bar { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 10px; background: #2a2a2f; color: #c4c4ca; flex: none; border-bottom: 1px solid #111; }
+.win__nav { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
+.win__nav--dim { opacity: 0.4; }
+.win__omni {
+  flex: 1; display: flex; align-items: center; gap: 10px; height: 32px; margin: 0 6px; padding: 0 14px;
+  border-radius: 999px; background: #1c1c20; color: #9c9ca3; font-size: 14px;
+}
+.win__url { color: #9c9ca3; white-space: nowrap; overflow: hidden; }
+.win__url b { color: #ececf0; font-weight: 400; }
+.win__url s { text-decoration: none; }
+.win__ext { display: flex; align-items: center; gap: 4px; }
+.win__ext > span { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
+.win__ext img { border-radius: 5px; }
+.win__me { width: 24px !important; height: 24px !important; margin: 0 4px; background: linear-gradient(135deg, #6a7cff, #33c3d6); }
+.win__dlring { position: absolute; inset: 3px; border-radius: 50%; border: 2px solid #8ab4f8; opacity: 0; }
+.win__view { position: relative; flex: 1; overflow: hidden; background: #000; color: #f5f5f5; font-size: 14px; }
+
+/* Chromium download bubble */
+.dlb {
+  position: absolute; right: 12px; top: 84px; width: 330px; padding: 8px 0; border-radius: 14px; z-index: 40;
+  background: #2d2e33; color: #e8e8ea; box-shadow: 0 16px 40px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.07);
+  font: 13px/1.35 -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.dlb__title { padding: 6px 18px 8px; font-weight: 600; font-size: 14px; }
+.dlb__row { display: flex; align-items: center; gap: 12px; padding: 9px 18px; }
+.dlb__file { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 8px; overflow: hidden; background: #3c3d44; color: #c9d4ff; font: 700 10px/1 sans-serif; }
+.dlb__file img { width: 100%; height: 100%; object-fit: cover; }
+.dlb__name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dlb__meta { color: #a7a9b1; font-size: 12px; }
+.dlb__row > div { min-width: 0; flex: 1; }
+
+/* ---------------- glass panels used by the scenes ---------------- */
+.panel {
+  position: absolute; border-radius: 26px; background: rgb(255 255 255 / 0.06);
+  -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 40px 80px -40px rgb(0 0 0 / 0.8);
+}
+.mono { font-family: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace; }
+
+/* the real extension pages, embedded */
+.frame { position: absolute; border: 0; background: transparent; }
+
+
+/* ---------------- WhatsApp Web (dark), recreated: fictional people, no logos ---------------- */
+.wa { position: absolute; inset: 0; display: flex; background: #0b141a; color: #e9edef; font: 14.5px/1.35 'Segoe UI', -apple-system, Roboto, Helvetica, Arial, sans-serif; }
+.wa-rail { width: 64px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 14px 0; background: #202c33; border-right: 1px solid #2a3942; color: #aebac1; }
+.wa-rail i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.wa-rail i.is-on { background: #374248; color: #e9edef; }
+.wa-side { width: 440px; flex: none; display: flex; flex-direction: column; background: #111b21; border-right: 1px solid #2a3942; }
+.wa-side__head { display: flex; align-items: center; height: 60px; padding: 0 18px; font: 700 22px/1 'Segoe UI', sans-serif; }
+.wa-side__head span { margin-left: auto; display: flex; gap: 18px; color: #aebac1; }
+.wa-search { margin: 4px 14px 8px; height: 38px; border-radius: 10px; background: #202c33; display: flex; align-items: center; gap: 12px; padding: 0 14px; color: #8696a0; }
+.wa-filters { display: flex; gap: 8px; padding: 2px 14px 10px; }
+.wa-filters span { padding: 6px 13px; border-radius: 999px; background: #202c33; color: #8696a0; font-size: 13.5px; }
+.wa-filters span.is-on { background: #0a332c; color: #00a884; }
+.wa-row { position: relative; display: flex; align-items: center; gap: 13px; height: 72px; padding: 0 14px; }
+.wa-row.is-active { background: #2a3942; }
+.wa-row__text { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid #222d34; }
+.wa-row__top, .wa-row__bot { display: flex; align-items: center; gap: 8px; }
+.wa-row__name { flex: 1; font-size: 16.5px; color: #e9edef; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wa-row__time { font-size: 12px; color: #8696a0; }
+.wa-row__time.is-unread { color: #00a884; }
+.wa-row__last { flex: 1; font-size: 14px; color: #8696a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wa-row__badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #00a884; color: #111b21; font: 700 12px/20px 'Segoe UI', sans-serif; text-align: center; }
+.wa-row__pin { color: #8696a0; }
+.wa-av { position: relative; display: grid; place-items: center; width: 49px; height: 49px; border-radius: 50%; flex: none; color: #fff; font: 600 19px/1 'Segoe UI', sans-serif; }
+.wa-av--sm { width: 40px; height: 40px; font-size: 16px; }
+.wa-main { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0; background: #0b141a; }
+.wa-main::before { content: ''; position: absolute; inset: 0; opacity: 0.06; background-image: radial-gradient(circle at 20% 30%, #fff 1px, transparent 1.5px), radial-gradient(circle at 70% 60%, #fff 1px, transparent 1.5px); background-size: 46px 46px, 64px 64px; pointer-events: none; }
+.wa-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 13px; height: 60px; padding: 0 16px; background: #202c33; }
+.wa-head__who { flex: 1; display: flex; flex-direction: column; }
+.wa-head__who b { font-weight: 500; font-size: 16px; }
+.wa-head__who span { font-size: 13px; color: #8696a0; }
+.wa-head__btns { display: flex; align-items: center; gap: 4px; color: #aebac1; }
+.wa-head__btns > i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.wa-msgs { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 20px 7% 14px; overflow: hidden; }
+.wa-day { align-self: center; margin: 6px 0 10px; padding: 5px 12px; border-radius: 8px; background: #182229; color: #8696a0; font-size: 12.5px; }
+.wa-b { position: relative; max-width: 62%; padding: 6px 9px 8px; border-radius: 8px; background: #202c33; box-shadow: 0 1px 0.5px rgb(11 20 26 / 0.13); align-self: flex-start; font-size: 14.5px; transform-origin: 0 100%; }
+.wa-b.is-me { align-self: flex-end; background: #005c4b; transform-origin: 100% 100%; }
+.wa-b__who { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.wa-b__text { white-space: pre-wrap; padding-right: 64px; }
+.wa-b__meta { position: absolute; right: 8px; bottom: 5px; display: flex; align-items: center; gap: 3px; font-size: 11px; color: rgb(233 237 239 / 0.6); }
+.wa-b__meta .ticks { color: #53bdeb; }
+.wa-b__meta .ticks.is-grey { color: rgb(233 237 239 / 0.6); }
+.wa-b__deleted { display: flex; align-items: center; gap: 6px; font-style: italic; color: rgb(233 237 239 / 0.6); padding-right: 64px; }
+.wa-b__edited { font-size: 11px; color: rgb(233 237 239 / 0.6); margin-right: 3px; }
+.wa-b__photo { display: block; width: 330px; height: 250px; margin: -2px -5px 2px; border-radius: 6px; overflow: hidden; }
+.wa-b__photo svg { display: block; width: 100%; height: 100%; }
+.wa-vo { display: flex; gap: 10px; align-items: flex-start; max-width: 470px; padding: 4px 64px 4px 2px; font-style: italic; color: rgb(233 237 239 / 0.6); font-size: 13.5px; }
+.wa-vo a { color: #53bdeb; font-style: normal; }
+.wa-foot { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; height: 62px; padding: 0 16px; background: #202c33; color: #8696a0; }
+.wa-foot__box { flex: 1; height: 42px; border-radius: 10px; background: #2a3942; display: flex; align-items: center; padding: 0 14px; color: #8696a0; font-size: 15px; }
+/* the extension's own marks, as src/inject/features.ts draws them */
+.wwe-note { font-size: 12px; opacity: 0.65; font-style: italic; margin-bottom: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wwe-time { font-style: normal; }
+.wwe-device { position: absolute; top: 50%; transform: translateY(-50%); color: #8696a0; opacity: 0.8; display: flex; }
+.wwe-device.is-me { left: -22px; }
+.wwe-device.is-them { right: -22px; }
+.wwe-head-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #aebac1; }
+.wwe-head-btn.is-on { color: #25d366; }
+.wwe-online { position: absolute; right: 0; bottom: 0; width: 13px; height: 13px; border-radius: 50%; background: #25d366; border: 2px solid #111b21; }
+.wwe-toast { position: absolute; left: 50%; bottom: 84px; z-index: 5; transform: translateX(-50%); padding: 11px 18px; border-radius: 10px; background: #111b21; color: #fff; font: 15px 'Segoe UI', sans-serif; box-shadow: 0 6px 20px rgb(0 0 0 / 0.45); white-space: nowrap; }
+.keycap { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 14px; background: rgb(255 255 255 / 0.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 20px 40px -20px rgb(0 0 0 / 0.8); font: 600 24px/1 var(--text); }
+.keycap kbd { min-width: 46px; height: 42px; padding: 0 12px; display: inline-grid; place-items: center; border-radius: 9px; background: #262a36; color: var(--ink); font: 650 19px/1 var(--text); box-shadow: 0 4px 0 #0b0c12, inset 0 1px 0 rgb(255 255 255 / 0.14); }
