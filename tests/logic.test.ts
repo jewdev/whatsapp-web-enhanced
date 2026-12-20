@@ -167,21 +167,33 @@ describe('hooks restore originals', () => {
     expect(mod.MULTICAST_LIMIT_GLOBAL).toBe(5);
   });
 
-  it('keepViewOnce asks the phone to resend view-once placeholders, once each, and stops on undo', async () => {
+  it('keepViewOnce asks the phone to resend view-once placeholders once connected, retries the unanswered, and stops on undo', async () => {
     vi.useFakeTimers();
     const requests: any[] = [];
     const handlers = new Set<any>();
     const msg = (id: string, extra: any = {}) => ({ id: { id, fromMe: false }, t: Math.floor(Date.now() / 1000), type: 'ciphertext', subtype: 'view_once_unavailable_fanout', ...extra });
-    const Msg = { getModelsArray: () => [msg('A'), msg('B', { subtype: 'fanout' }), msg('C', { id: { id: 'C', fromMe: true } }), msg('OLD', { t: 1 })], on: (_: string, f: any) => handlers.add(f), off: (_: string, f: any) => handlers.delete(f) };
+    const live = new Map<string, any>();
+    const Msg = { getModelsArray: () => [msg('A'), msg('B', { subtype: 'fanout' }), msg('C', { id: { id: 'C', fromMe: true } }), msg('OLD', { t: 1 })], get: (k: any) => live.get(k.id), on: (_: string, f: any) => handlers.add(f), off: (_: string, f: any) => handlers.delete(f) };
+    const Socket = { state: 'OPENING' };
     const undo = HOOKS.find((h) => h.key === 'keepViewOnce')!.enable({
       WAWebSendNonMessageDataRequest: { sendPeerDataOperationRequest: (type: any, arg: any) => requests.push([type, arg.msgKeys.map((k: any) => k.id)]) },
       'WAWebProtobufsE2E.pb': { Message$PeerDataOperationRequestType: { PLACEHOLDER_MESSAGE_RESEND: 7 } },
       WAWebCollections: { Msg, Chat: { getActive: () => undefined } },
+      WAWebSocketModel: { Socket },
     });
     handlers.forEach((f) => f(msg('D')));
     handlers.forEach((f) => f(msg('A'))); // already asked
+    vi.advanceTimersByTime(5000);
+    expect(requests).toEqual([]); // not connected yet
+    Socket.state = 'CONNECTED';
     vi.advanceTimersByTime(2000);
     expect(requests).toEqual([[7, ['A', 'D']]]);
+    live.set('A', msg('A', { type: 'ptt', subtype: undefined })); // answered
+    live.set('D', msg('D')); // still waiting
+    vi.advanceTimersByTime(25_000);
+    expect(requests).toEqual([[7, ['A', 'D']], [7, ['D']]]);
+    vi.advanceTimersByTime(200_000);
+    expect(requests.length).toBe(4); // gives up after 4 tries
     undo();
     expect(handlers.size).toBe(0);
     vi.useRealTimers();

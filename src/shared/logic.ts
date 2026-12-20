@@ -64,7 +64,7 @@ export interface Saved {
   /** Earlier texts, oldest first. */
   edits?: { text: string; at: number }[];
   deleted?: { by: 'sender' | 'admin'; at: number };
-  /** A view-once photo or video the extension had the phone resend. */
+  /** A view-once photo, video or voice message the extension had the phone resend. */
   viewOnce?: boolean;
 }
 

@@ -578,21 +578,30 @@ export const FEATURES: Feature[] = [
     // WhatsApp sends view-once media to your phone only; WhatsApp Web gets a placeholder
     // ("view_once_unavailable_fanout"). WhatsApp Web already asks the phone to resend placeholders it
     // can't read ("Waiting for this message") and skips just this subtype (checked live, Dec 2026).
-    // Ask for these too: the phone answers with the message as an ordinary photo or video, which
+    // Ask for these too: the phone answers with the message as an ordinary photo, video or voice message, which
     // WhatsApp Web then shows and stores like any other. Nothing about WhatsApp's own handling is
     // patched: an earlier version that patched getIsViewOnce logged users out.
     key: 'keepViewOnce',
-    needs: { WAWebSendNonMessageDataRequest: 'sendPeerDataOperationRequest', 'WAWebProtobufsE2E.pb': 'Message$PeerDataOperationRequestType', WAWebCollections: 'Msg' },
+    needs: { WAWebSendNonMessageDataRequest: 'sendPeerDataOperationRequest', 'WAWebProtobufsE2E.pb': 'Message$PeerDataOperationRequestType', WAWebCollections: 'Msg', WAWebSocketModel: 'Socket' },
     enable: (m) => {
       const { Msg, Chat } = m.WAWebCollections;
+      const { Socket } = m.WAWebSocketModel;
       const RESEND = m['WAWebProtobufsE2E.pb'].Message$PeerDataOperationRequestType.PLACEHOLDER_MESSAGE_RESEND;
       const MAX_AGE = 14 * 24 * 3600; // the phone's resend window (WhatsApp's own limit, Dec 2026)
       const BATCH = 32; // keys per request, as WhatsApp sends them
-      const asked = new Set<string>();
+      const TRIES = 4; // a request sent while still connecting, or that the phone misses, gets no answer
+      const RETRY_MS = 20_000;
+      const asked = new Map<string, number>(); // message ID: requests sent
+      const timers = new Set<ReturnType<typeof setTimeout>>();
+      const later = (fn: () => void, ms: number) => {
+        const t = setTimeout(() => (timers.delete(t), fn()), ms);
+        timers.add(t);
+      };
       let queue: Mod[] = [];
-      let timer: ReturnType<typeof setTimeout> | undefined;
+      let queued = false;
       const flushAsks = () => {
-        timer = undefined;
+        queued = false;
+        if (Socket?.state !== 'CONNECTED') return void ((queued = true), later(flushAsks, 2000));
         const keys = queue.splice(0);
         for (let i = 0; i < keys.length; i += BATCH) {
           try {
@@ -601,14 +610,22 @@ export const FEATURES: Feature[] = [
             console.warn('[WWE] view-once resend failed', e);
           }
         }
+        // Ask again for the ones still waiting.
+        later(() => keys.forEach((key) => ask(Msg.get(key) ?? key)), RETRY_MS);
+      };
+      const ask = (msg: Mod) => {
+        const a = msg?.attributes ?? msg;
+        const tries = asked.get(a?.id?.id) ?? 0;
+        if (a?.subtype !== 'view_once_unavailable_fanout' || tries >= TRIES) return;
+        asked.set(a.id.id, tries + 1);
+        queue.push(msg.id ?? a.id);
+        if (!queued) (queued = true), later(flushAsks, 1500); // placeholders arrive in bursts (a chat loading)
       };
       const consider = (msg: Mod) => {
         const a = msg?.attributes ?? msg;
         if (a?.subtype !== 'view_once_unavailable_fanout' || a.id?.fromMe || !a.id?.id || asked.has(a.id.id)) return;
         if (a.t && now() - a.t > MAX_AGE) return;
-        asked.add(a.id.id);
-        queue.push(msg.id ?? a.id);
-        timer ??= setTimeout(flushAsks, 1500); // placeholders arrive in bursts (a chat loading)
+        ask(msg);
       };
       Msg.getModelsArray().forEach(consider);
       const onAdd = (msg: Mod) => consider(msg);
@@ -623,8 +640,9 @@ export const FEATURES: Feature[] = [
       }, '.wwe-vo-note');
       return () => {
         Msg.off('add', onAdd);
-        clearTimeout(timer);
-        timer = undefined;
+        timers.forEach(clearTimeout);
+        timers.clear();
+        queued = false;
         queue = [];
         unwatch();
       };
@@ -727,39 +745,6 @@ export const FEATURES: Feature[] = [
         btn.remove();
         unstyle();
       };
-    },
-  },
-  {
-    // A download button at the top of every voice message and audio file in the open chat.
-    key: 'voiceDownload',
-    needs: { WAWebCollections: 'Chat' },
-    enable: (m) => {
-      const { Chat } = m.WAWebCollections;
-      const unwatch = watchRows((row, id) => {
-        if (row.querySelector('.wwe-voice-dl')) return;
-        const model = modelFor(Chat, id);
-        if ((model?.type !== 'ptt' && model?.type !== 'audio') || !hasMedia(model)) return;
-        const box = bubbleBox(row);
-        if (!box) return;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'wwe-voice-dl';
-        btn.textContent = model.type === 'ptt' ? '⬇ Download voice message' : '⬇ Download audio';
-        btn.style.cssText = 'display:block;margin:0 0 4px;padding:0;border:0;background:none;color:inherit;opacity:.7;font:600 12px system-ui,sans-serif;cursor:pointer';
-        btn.addEventListener('click', async (e) => {
-          e.stopPropagation();
-          const label = btn.textContent;
-          btn.textContent = 'Downloading…';
-          try {
-            saveBlob(new Blob([await mediaBytes(model)], { type: String(model.mimetype || 'audio/ogg').split(';')[0] }), mediaName({ ...model, t: model.t }, 1));
-            btn.textContent = label;
-          } catch (err) {
-            btn.textContent = `Can't download: ${(err as Error).message}`;
-          }
-        });
-        box.prepend(btn);
-      }, '.wwe-voice-dl');
-      return unwatch;
     },
   },
   {

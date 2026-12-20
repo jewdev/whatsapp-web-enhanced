@@ -83,12 +83,11 @@ Every feature has a switch in the popup and on the settings page, and shows whet
 | --- | --- |
 | **Keep deleted messages**: messages and statuses deleted for everyone stay, with a note. Includes admin deletes and your own deletes from other devices | On |
 | **Keep edited messages**: every earlier text shows on the message | On |
-| **Keep view-once media**: view-once photos and videos open on WhatsApp Web like normal ones. The extension asks your phone to resend them, as WhatsApp Web already does for "Waiting for this message". Last 14 days, phone online | Off |
+| **Keep view-once media**: view-once photos, videos and voice messages open on WhatsApp Web like normal ones. The extension asks your phone to resend them, as WhatsApp Web already does for "Waiting for this message". Last 14 days, phone online | Off |
 | **Saved for good**: deleted, edited and view-once messages are copied into the extension's storage, kept through logouts and relinks until you clear them. Browse, search and export them from **Saved messages** | On |
 | **Sender device**: an iPhone, Android or computer icon beside each message | On |
 | **Exact time**: date and time to the second on each message; hover your own message for delivered and read times | On |
 | **Save statuses**: a Save button on photos and videos in the status viewer | On |
-| **Download voice messages**: a Download link on every voice message and audio file, saved as the original file | On |
 
 ### 🗂️ Chats
 
