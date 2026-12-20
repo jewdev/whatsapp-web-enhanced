@@ -2,7 +2,7 @@
 // reach: saved messages and the contacts watched for online alerts. Writes go to the content
 // script over the private port (queued until it is connected); it sends back the stored state.
 
-import { mergeSaved, type Saved } from '../shared/logic';
+import { mergeSaved, type Saved } from '../shared/saved';
 import type { FeatureKey, FromPage, ToPage } from '../shared/settings';
 
 const saved = new Map<string, Saved>();

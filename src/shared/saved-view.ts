@@ -1,7 +1,9 @@
 // The list of saved messages, shared by the Saved messages page and the panel on WhatsApp Web.
 // Cards use `sv-` classes; each place brings its own CSS for them.
 
-import { mediaName, type Saved } from './logic';
+import { el } from './dom';
+import { mediaName } from './export';
+import type { Saved } from './saved';
 
 export type Show = 'all' | 'deleted' | 'edited' | 'viewOnce';
 export const SHOW_LABELS: Record<Show, string> = { all: 'All', deleted: 'Deleted', edited: 'Edited', viewOnce: 'View once' };
@@ -22,13 +24,6 @@ export function groupSaved(all: readonly Saved[], term: string, show: Show): [st
 }
 
 export const when = (t?: number) => (t ? new Date(t * 1000).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
-
-export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text) e.textContent = text;
-  return e;
-}
 
 /** An <img>, <video> or <audio> for a media file, by its MIME type. Its blob: URL lives as long as the page. */
 export function mediaEl(blob: Blob, cls = 'sv-media'): HTMLElement {

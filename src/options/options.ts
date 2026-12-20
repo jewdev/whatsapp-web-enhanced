@@ -2,7 +2,8 @@
 // the WhatsApp Web tab reports), search, Appearance and Upkeep in the side column. Generated from
 // FEATURES and GROUPS in ../shared/settings.ts.
 
-import { SAVED_PREFIX } from '../shared/logic';
+import { SAVED_PREFIX, storedKeys } from '../shared/saved';
+import { download, el } from '../shared/dom';
 import { followGlass } from '../shared/lens';
 import { DEFAULTS, FEATURES, GROUPS, HEALTH_TEXT, mergeSettings, type FeatureInfo, type GroupKey, type HealthReport, type Settings } from '../shared/settings';
 import { GLASS_LABEL, GLASS_ORDER, initTheme, saveUi, THEME_LABEL, THEME_ORDER, themeIcon, mergeUi, UI_DEFAULTS, type Ui } from '../shared/theme';
@@ -52,13 +53,6 @@ async function save(next: Settings) {
 }
 
 // ---------------- rendering ----------------
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text != null) e.textContent = text;
-  return e;
-}
-
 const GROUP_ICON: Record<GroupKey, string> = {
   messages: '<path d="M4.5 18.5 5.6 15A7.5 7.5 0 1 1 9 18.4Z"/>',
   chats: '<path d="M4 6.5h16M4 12h16M4 17.5h10"/>',
@@ -283,10 +277,7 @@ $('update-reload').addEventListener('click', () => chrome.runtime.reload());
 
 // ---------------- your settings ----------------
 $('export').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify({ settings, ui }, null, 2)], { type: 'application/json' });
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'whatsapp-web-enhanced-settings.json' });
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  download(new Blob([JSON.stringify({ settings, ui }, null, 2)], { type: 'application/json' }), 'whatsapp-web-enhanced-settings.json');
 });
 const file = $<HTMLInputElement>('import-file');
 $('import').addEventListener('click', () => file.click());
@@ -323,7 +314,7 @@ initTheme((next) => {
 const [sync, local, keys] = await Promise.all([
   chrome.storage.sync.get(['settings', 'ui']),
   chrome.storage.local.get('health'),
-  chrome.storage.local.getKeys?.() ?? chrome.storage.local.get(null).then(Object.keys),
+  storedKeys(),
 ]);
 settings = mergeSettings(sync.settings);
 ui = mergeUi(sync.ui);

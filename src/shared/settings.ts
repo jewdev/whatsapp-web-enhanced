@@ -1,7 +1,7 @@
-import type { Saved } from './logic';
+import type { Saved } from './saved';
 
 // Single source of truth for every feature toggle. The popup is generated from FEATURES,
-// so adding a feature means: add an entry here, then a hook with the same key in src/inject/features.ts.
+// so adding a feature means: add an entry here, then a hook with the same key in src/inject/features/.
 
 export interface FeatureInfo {
   key: FeatureKey;

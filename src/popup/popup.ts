@@ -1,8 +1,7 @@
 import { followGlass } from '../shared/lens';
-import { SAVED_PREFIX } from '../shared/logic';
+import { SAVED_PREFIX, storedKeys } from '../shared/saved';
 import { initTheme } from '../shared/theme';
 import { FEATURES, HEALTH_TEXT, mergeSettings, type FeatureInfo, type Health, type HealthReport, type Settings } from '../shared/settings';
-
 
 let settings: Settings;
 followGlass();
@@ -68,7 +67,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 document.getElementById('saved')!.addEventListener('click', () => {
   void chrome.tabs.create({ url: chrome.runtime.getURL('src/saved/index.html') });
 });
-const keys = await (chrome.storage.local.getKeys?.() ?? chrome.storage.local.get(null).then(Object.keys));
+const keys = await storedKeys();
 document.getElementById('saved-text')!.textContent = `Saved messages (${keys.filter((k) => k.startsWith(SAVED_PREFIX)).length})`;
 
 document.getElementById('settings')!.addEventListener('click', () => void chrome.runtime.openOptionsPage());

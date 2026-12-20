@@ -38,7 +38,7 @@ A full render takes a few minutes. Useful flags:
   the extension APIs, and the scenes flip the real switches, pick the real glass looks and type into the
   real search boxes. The notes the extension adds to messages (deleted, edited, view-once, exact time,
   receipts), its device icons and header buttons copy the text and placement in
-  `src/inject/features.ts`. The manifest snippet is read from `manifest.config.ts`.
+  `src/inject/features/ and src/inject/dom.ts`. The manifest snippet is read from `manifest.config.ts`.
 - **Recreated:** WhatsApp Web itself, as a static dark-mode screen (`src/wa.js`) with fictional people
   and generated artwork (`src/art.js`). Automating the live site isn't reliable or appropriate for a
   promo, and nobody's real chats belong in it. No WhatsApp logo is drawn.

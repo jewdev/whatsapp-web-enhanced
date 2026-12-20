@@ -6,7 +6,8 @@
 // 2. Waits for WhatsApp's module system (`window.require`), resolves each feature's modules on
 //    its own, and patches only what the settings ask for. A renamed module disables one feature.
 
-import { FEATURES, type Undo } from './features';
+import { FEATURES } from './features';
+import type { Undo } from './wa';
 import { connectStore, receiveStore, toggleFeature } from './store';
 import { HANDSHAKE, RETRY, type FeatureKey, type FromPage, type HealthReport, type Settings, type ToPage } from '../shared/settings';
 

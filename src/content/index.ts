@@ -1,7 +1,7 @@
 // Isolated-world bridge: takes the page script's private port, sends it the settings and the saved
 // messages, stores the feature health and the messages it saves, and keeps both sides in step.
 
-import { FILE_PREFIX, fromBase64, MAX_FILE, mergeSaved, SAVED_PREFIX, toBase64, type Saved, type StoredFile } from '../shared/logic';
+import { FILE_PREFIX, fromBase64, MAX_FILE, mergeSaved, SAVED_PREFIX, toBase64, type Saved, type StoredFile } from '../shared/saved';
 import { DEFAULTS, HANDSHAKE, mergeSettings, RETRY, type FeatureKey, type FromPage, type ToPage } from '../shared/settings';
 
 const SAVE_DELAY = 500;

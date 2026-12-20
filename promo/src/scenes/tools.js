@@ -26,7 +26,7 @@ export function popupFrame(name) {
   };
 }
 
-// what the privacyBlur feature blurs (src/inject/features.ts), in the recreated screen
+// what the privacyBlur feature blurs (src/inject/features/ and src/inject/dom.ts), in the recreated screen
 const BLUR = '.wa-row, .wa-head__who, .wa-head .wa-av, .wa-b, .wa-foot__box';
 
 export function privacy() {
@@ -81,7 +81,7 @@ export function chats() {
   const pins = ['noa', 'trip', 'dan', 'mom', 'books'];
   const s = chatStage({ active: 'noa', status: 'last seen today at 13:05', pins }, ['Know when they’re *online.', 'Export a chat *as text.', 'Pin up to *20 chats.']);
   s.app.msgs.append(bubble('Call me when you’re free', { me: true, time: '13:04' }).el);
-  // the extension's two header buttons, before search (headerButton in src/inject/features.ts)
+  // the extension's two header buttons, before search (headerButton in src/inject/features/ and src/inject/dom.ts)
   const bell = h('i', { class: 'wwe-head-btn', html: ic(ICON.bell, 20) });
   const exp = h('i', { class: 'wwe-head-btn', html: ic(ICON.download, 20) });
   s.app.headBtns.prepend(bell, exp);

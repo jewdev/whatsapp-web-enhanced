@@ -10,4 +10,4 @@
 
 - [ ] `npm run build` and `npm test` pass
 - [ ] PR title follows [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `perf:` ...)
-- [ ] New features are added to `src/shared/settings.ts` (with a hook in `src/inject/features.ts`) and the README table
+- [ ] New features are added to `src/shared/settings.ts` (with a hook in `src/inject/features/`) and the README table

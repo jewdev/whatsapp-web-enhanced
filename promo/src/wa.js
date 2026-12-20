@@ -1,5 +1,5 @@
 // A recreated WhatsApp Web screen (dark theme) for the scenes: fictional people, no logos. The extension's
-// own marks (notes, device icons, header buttons) copy what src/inject/features.ts draws on the real page.
+// own marks (notes, device icons, header buttons) copy what src/inject/features/ and src/inject/dom.ts draws on the real page.
 import { h, frag } from './lib.js';
 import { ic } from './kit.js';
 import { AVATAR } from './art.js';
@@ -107,7 +107,7 @@ export function bubble(text, { me = false, time = '14:32', who, grey = false, ed
   return { el, body, meta };
 }
 
-/** The extension's note at the top of a bubble (addNote in src/inject/features.ts). */
+/** The extension's note at the top of a bubble (addNote in src/inject/features/ and src/inject/dom.ts). */
 export function note(text, cls = '') {
   return h('div', { class: `wwe-note ${cls}`, dir: 'auto' }, text);
 }
