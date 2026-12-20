@@ -84,7 +84,7 @@ Every feature has a switch in the popup and on the settings page, and shows whet
 | **Keep deleted messages**: messages and statuses deleted for everyone stay, with a note. Includes admin deletes and your own deletes from other devices | On |
 | **Keep edited messages**: every earlier text shows on the message | On |
 | **Keep view-once media**: view-once photos, videos and voice messages open on WhatsApp Web like normal ones. The extension asks your phone to resend them, as WhatsApp Web already does for "Waiting for this message". Last 14 days, phone online | Off |
-| **Saved for good**: deleted, edited and view-once messages are copied into the extension's storage, kept through logouts and relinks until you clear them. Browse, search and export them from **Saved messages** | On |
+| **Saved for good**: deleted, edited and view-once messages are copied into the extension's storage, photos, videos and voice messages included, kept through logouts and relinks until you clear them. Browse, search and export them from **Saved messages** | On |
 | **Sender device**: an iPhone, Android or computer icon beside each message | On |
 | **Exact time**: date and time to the second on each message; hover your own message for delivered and read times | On |
 | **Save statuses**: a Save button on photos and videos in the status viewer | On |
@@ -98,6 +98,7 @@ Every feature has a switch in the popup and on the settings page, and shows whet
 | **Pin up to 20 chats** instead of 3 | Off |
 | **Export chat**: a header button saves the loaded messages as a text file, or as a ZIP with their photos, videos, voice messages and documents | On |
 | **Message a number**: type a phone number above the chat list and its chat opens, without saving the contact | On |
+| **Saved messages panel**: a button above the chat list shows your saved messages on WhatsApp Web, media included. Open one to jump to it in its chat | On |
 
 ### 🔒 Privacy
 
@@ -161,6 +162,7 @@ broken. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 - Patches WhatsApp Web's internal modules, which can change with any WhatsApp update.
 - Deleted and edited messages are only caught while WhatsApp Web is open in this browser.
 - View-once media needs your phone online, and works for messages from the last 14 days.
+- Saved media is fetched from WhatsApp's media servers when the message is deleted or opened, so media already gone from them, or larger than 32 MB, keeps only its preview.
 - Media downloads and ZIP exports fetch from WhatsApp's media servers, which delete old files. Those are left out and listed in the export's `chat.txt`.
 
 ## Disclaimer

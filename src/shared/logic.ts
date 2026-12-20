@@ -43,13 +43,14 @@ export function ownMsgKeys(chat: string, ids: readonly string[]): string[] {
 
 export const REVOKE_SUBTYPES = ['sender_revoke', 'admin_revoke'];
 
-/** Message ID -> the texts it had before each edit, oldest first. */
 /**
  * A message kept for good in the extension's own storage (one key per message, like Glassgram):
  * it outlives WhatsApp's copy, which a logout, relink or history resync can replace or wipe.
  */
 export interface Saved {
   id: string;
+  /** WhatsApp's full message key ("false_chat@c.us_ID"), to open the chat at the message. */
+  key?: string;
   chat?: string;
   chatName?: string;
   sender?: string;
@@ -66,9 +67,28 @@ export interface Saved {
   deleted?: { by: 'sender' | 'admin'; at: number };
   /** A view-once photo, video or voice message the extension had the phone resend. */
   viewOnce?: boolean;
+  /** The media file itself is kept under FILE_PREFIX + id. */
+  file?: { mime: string; size: number };
 }
 
 export const SAVED_PREFIX = 'wwe.m.';
+/** A kept media file: `{ mime, data }`, data in base64 (chrome.storage holds JSON only). */
+export const FILE_PREFIX = 'wwe.f.';
+export interface StoredFile {
+  mime: string;
+  data: string;
+}
+/** Larger files are not kept: one storage write must stay well under Chrome's message size limit. */
+export const MAX_FILE = 32 * 1024 * 1024;
+
+export function toBase64(bytes: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+export function fromBase64(b64: string): Uint8Array<ArrayBuffer> {
+  return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+}
 /** Fold `next` into `prev`: new non-empty fields win, edits add up (repeats skipped), the first delete stays. */
 export function mergeSaved(prev: Saved | undefined, next: Saved): Saved {
   const out: Saved = { ...prev, id: next.id };

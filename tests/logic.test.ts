@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { chatLine, crc32, extFor, mediaName, phoneDigits, zip, deviceFromMsgId, editHistory, exportName, mergeSaved, mentionGroups, msgIdFromDataId, ownMsgKeys, serializedIds } from '../src/shared/logic';
-import { connectStore, getSaved, receiveStore } from '../src/inject/store';
+import { chatLine, crc32, extFor, fromBase64, mediaName, toBase64, phoneDigits, zip, deviceFromMsgId, editHistory, exportName, mergeSaved, mentionGroups, msgIdFromDataId, ownMsgKeys, serializedIds } from '../src/shared/logic';
+import { connectStore, getFile, getSaved, putFile, receiveStore } from '../src/inject/store';
+import { groupSaved } from '../src/shared/saved-view';
 import { DEFAULTS, FEATURES, GROUPS, mergeSettings } from '../src/shared/settings';
 import { mergeUi, UI_DEFAULTS } from '../src/shared/theme';
 import { availableUpdate, compareVersions, parseReleases } from '../src/shared/updates';
@@ -283,4 +284,48 @@ describe('media export', () => {
     expect(v.getUint32(dirAt, true)).toBe(0x02014b50);
     expect(v.getUint32(dirAt + 16, true)).toBe(crc32(files[0].data));
   });
+});
+
+describe('kept media files', () => {
+  it('base64 round-trips binary data of any size', () => {
+    const bytes = Uint8Array.from({ length: 100_000 }, (_, i) => (i * 31) % 256);
+    expect(fromBase64(toBase64(bytes))).toEqual(bytes);
+    expect(toBase64(new Uint8Array())).toBe('');
+  });
+
+  it('putFile marks the message and hands the bytes to the content script; getFile resolves its answer', async () => {
+    const bytes = new Uint8Array([1, 2, 3]);
+    putFile('F1', 'audio/ogg', bytes);
+    expect(getSaved('F1')?.file).toEqual({ mime: 'audio/ogg', size: 3 });
+    const out = sent.find((m) => m.type === 'file' && m.id === 'F1');
+    expect(out).toMatchObject({ mime: 'audio/ogg' });
+    expect(new Uint8Array(out.data)).toEqual(new Uint8Array([1, 2, 3]));
+    const wait = getFile('F1');
+    const ask = sent.find((m) => m.type === 'file?' && m.id === 'F1');
+    receiveStore({ type: 'file', req: ask.req, mime: 'audio/ogg', data: new Uint8Array([9]).buffer });
+    const blob = await wait;
+    expect(blob?.type).toBe('audio/ogg');
+    expect(new Uint8Array(await blob!.arrayBuffer())).toEqual(new Uint8Array([9]));
+    const none = getFile('NOPE');
+    receiveStore({ type: 'file', req: sent.find((m) => m.type === 'file?' && m.id === 'NOPE').req });
+    expect(await none).toBeUndefined();
+  });
+});
+
+it('groupSaved filters, searches edits too, sorts newest first and groups by chat', () => {
+  const all = [
+    { id: '1', chatName: 'Rom', t: 1, text: 'old', deleted: { by: 'sender' as const, at: 10 } },
+    { id: '2', chatName: 'Rom', t: 5, text: 'new', edits: [{ text: 'secret', at: 4 }] },
+    { id: '3', chat: '972500000000@c.us', t: 3, viewOnce: true },
+    { id: '4', status: true, t: 2, text: 'story' },
+  ];
+  expect(groupSaved(all, '', 'all').map(([n, ms]) => [n, ms.map((m) => m.id)])).toEqual([
+    ['Rom', ['1', '2']],
+    ['972500000000', ['3']],
+    ['Statuses', ['4']],
+  ]);
+  expect(groupSaved(all, 'SECRET', 'all').flatMap(([, ms]) => ms.map((m) => m.id))).toEqual(['2']);
+  expect(groupSaved(all, '', 'deleted').flatMap(([, ms]) => ms.map((m) => m.id))).toEqual(['1']);
+  expect(groupSaved(all, '', 'viewOnce').flatMap(([, ms]) => ms.map((m) => m.id))).toEqual(['3']);
+  expect(groupSaved(all, '', 'edited').flatMap(([, ms]) => ms.map((m) => m.id))).toEqual(['2']);
 });

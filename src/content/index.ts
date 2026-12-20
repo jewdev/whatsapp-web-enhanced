@@ -1,12 +1,12 @@
 // Isolated-world bridge: takes the page script's private port, sends it the settings and the saved
 // messages, stores the feature health and the messages it saves, and keeps both sides in step.
 
-import { mergeSaved, SAVED_PREFIX, type Saved } from '../shared/logic';
+import { FILE_PREFIX, fromBase64, MAX_FILE, mergeSaved, SAVED_PREFIX, toBase64, type Saved, type StoredFile } from '../shared/logic';
 import { DEFAULTS, HANDSHAKE, mergeSettings, RETRY, type FeatureKey, type FromPage, type ToPage } from '../shared/settings';
 
 const SAVE_DELAY = 500;
 let port: MessagePort | undefined;
-const post = (m: ToPage) => port?.postMessage(m);
+const post = (m: ToPage, transfer: Transferable[] = []) => port?.postMessage(m, transfer);
 
 async function pushSettings() {
   const { settings } = await chrome.storage.sync.get('settings');
@@ -43,6 +43,20 @@ async function flush() {
   await chrome.storage.local.set(Object.fromEntries(batch.map((e, i) => [keys[i], mergeSaved(stored[keys[i]] as Saved | undefined, e)])));
 }
 
+async function keepFile(id: string, mime: string, data: ArrayBuffer) {
+  if (!id || typeof mime !== 'string' || !(data instanceof ArrayBuffer) || data.byteLength > MAX_FILE) return;
+  const file: StoredFile = { mime, data: toBase64(new Uint8Array(data)) };
+  await chrome.storage.local.set({ [FILE_PREFIX + id]: file });
+  queueSave({ id, file: { mime, size: data.byteLength } });
+}
+
+async function sendFile(id: string, req: number) {
+  const f = (await chrome.storage.local.get(FILE_PREFIX + id))[FILE_PREFIX + id] as StoredFile | undefined;
+  if (!f) return post({ type: 'file', req });
+  const data = fromBase64(f.data).buffer;
+  post({ type: 'file', req, mime: f.mime, data }, [data]);
+}
+
 window.addEventListener(
   'message',
   (e) => {
@@ -54,6 +68,8 @@ window.addEventListener(
       const d = m.data;
       if (d?.type === 'health') void chrome.storage.local.set({ health: d.health });
       else if (d?.type === 'save') queueSave(d.entry);
+      else if (d?.type === 'file') void keepFile(d.id, d.mime, d.data).catch((e) => console.warn('[WWE] could not keep file', e));
+      else if (d?.type === 'file?') void sendFile(d.id, d.req);
       else if (d?.type === 'watch' && Array.isArray(d.ids)) void chrome.storage.local.set({ watch: d.ids });
       else if (d?.type === 'toggle' && d.key in DEFAULTS) void toggle(d.key);
     };

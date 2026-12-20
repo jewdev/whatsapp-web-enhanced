@@ -1,6 +1,7 @@
 // Lists the messages the extension kept (chrome.storage.local, one key per message), by chat.
 
-import { SAVED_PREFIX, type Saved } from '../shared/logic';
+import { FILE_PREFIX, fromBase64, SAVED_PREFIX, type Saved, type StoredFile } from '../shared/logic';
+import { el, savedList, type Show } from '../shared/saved-view';
 import { initTheme } from '../shared/theme';
 
 initTheme(); // Theme only: this page has its own plain style, no glass.
@@ -10,56 +11,20 @@ const q = document.getElementById('q') as HTMLInputElement;
 const show = document.getElementById('show') as HTMLSelectElement;
 const list = document.getElementById('list')!;
 
-const when = (t?: number) => (t ? new Date(t * 1000).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text) e.textContent = text;
-  return e;
-}
-
-function card(m: Saved): HTMLElement {
-  const box = el('article', 'msg');
-  const meta = el('div', 'meta');
-  meta.append(el('span', '', m.sender ?? 'Unknown sender'), el('span', '', when(m.t)));
-  if (m.status) meta.append(el('span', 'tag', 'Status'));
-  if (m.deleted) meta.append(el('span', 'tag deleted', `${m.deleted.by === 'admin' ? 'Deleted by an admin' : 'Deleted'}${m.deleted.at ? ` ${when(m.deleted.at)}` : ''}`));
-  if (m.edits?.length) meta.append(el('span', 'tag', m.edits.length > 1 ? `Edited ${m.edits.length} times` : 'Edited'));
-  if (m.viewOnce) meta.append(el('span', 'tag', 'View once'));
-  box.append(meta);
-  box.append(el('div', 'text', m.text ?? (m.type && m.type !== 'chat' ? `(${m.type})` : '')));
-  if (m.edits?.length) {
-    const ol = el('ol', 'edits');
-    for (const e of m.edits) ol.append(el('li', '', `${e.text}${e.at ? ` (${when(e.at)})` : ''}`));
-    const label = el('div', 'meta', 'Before:');
-    box.append(label, ol);
-  }
-  return box;
+async function file(m: Saved): Promise<Blob | undefined> {
+  const f = (await chrome.storage.local.get(FILE_PREFIX + m.id))[FILE_PREFIX + m.id] as StoredFile | undefined;
+  return f && new Blob([fromBase64(f.data)], { type: f.mime });
 }
 
 function render() {
-  const term = q.value.trim().toLowerCase();
-  const items = all
-    .filter((m) => show.value === 'all' || (show.value === 'deleted' ? m.deleted : show.value === 'viewOnce' ? m.viewOnce : m.edits?.length))
-    .filter((m) => !term || [m.text, m.sender, m.chatName, ...(m.edits ?? []).map((e) => e.text)].some((s) => s?.toLowerCase().includes(term)))
-    .sort((a, b) => (b.deleted?.at ?? b.t ?? 0) - (a.deleted?.at ?? a.t ?? 0));
-  const chats = new Map<string, Saved[]>();
-  for (const m of items) {
-    const name = m.status ? 'Statuses' : m.chatName || m.chat?.split('@')[0] || 'Unknown chat';
-    chats.set(name, [...(chats.get(name) ?? []), m]);
-  }
-  list.replaceChildren(
-    ...[...chats].map(([name, msgs]) => {
-      const sec = el('section', 'chat');
-      sec.append(el('h2', '', `${name} · ${msgs.length}`), ...msgs.map(card));
-      return sec;
-    }),
-  );
+  list.replaceChildren(...savedList(all, q.value, show.value as Show, { file }));
   document.getElementById('empty')!.hidden = all.length > 0;
 }
 
+const allKeys = async () => (await chrome.storage.local.getKeys?.()) ?? Object.keys(await chrome.storage.local.get(null));
+
 async function load() {
-  const keys = ((await chrome.storage.local.getKeys?.()) ?? Object.keys(await chrome.storage.local.get(null))).filter((k) => k.startsWith(SAVED_PREFIX));
+  const keys = (await allKeys()).filter((k) => k.startsWith(SAVED_PREFIX));
   const stored = await chrome.storage.local.get(keys);
   all = keys.map((k) => stored[k] as Saved).filter(Boolean);
   render();
@@ -75,8 +40,8 @@ document.getElementById('export')!.addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 document.getElementById('clear')!.addEventListener('click', async () => {
-  if (!all.length || !confirm(`Delete all ${all.length} saved messages from this browser? This can't be undone. Export first to keep a copy.`)) return;
-  await chrome.storage.local.remove(all.map((m) => SAVED_PREFIX + m.id));
+  if (!all.length || !confirm(`Delete all ${all.length} saved messages and their media from this browser? This can't be undone. Export first to keep a copy of the text.`)) return;
+  await chrome.storage.local.remove((await allKeys()).filter((k) => k.startsWith(SAVED_PREFIX) || k.startsWith(FILE_PREFIX)));
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && Object.keys(changes).some((k) => k.startsWith(SAVED_PREFIX))) void load();

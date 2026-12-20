@@ -7,18 +7,29 @@ import type { FeatureKey, FromPage, ToPage } from '../shared/settings';
 
 const saved = new Map<string, Saved>();
 let watched: string[] = [];
-let send: ((m: FromPage) => void) | undefined;
-const queue: FromPage[] = [];
+type Send = (m: FromPage, transfer?: Transferable[]) => void;
+let send: Send | undefined;
+const queue: [FromPage, Transferable[]?][] = [];
 let loaded = false;
+const listeners = new Set<() => void>();
+const fileWaits = new Map<number, (f: Blob | undefined) => void>();
+let nextReq = 1;
 
-function post(m: FromPage) {
-  if (send) send(m);
-  else queue.push(m);
+function post(m: FromPage, transfer?: Transferable[]) {
+  if (send) send(m, transfer);
+  else queue.push([m, transfer]);
 }
 
-export function connectStore(fn: (m: FromPage) => void) {
+export function connectStore(fn: Send) {
   send = fn;
-  queue.splice(0).forEach(fn);
+  queue.splice(0).forEach(([m, t]) => fn(m, t));
+}
+
+const changed = () => listeners.forEach((f) => f());
+/** Call `fn` whenever saved messages change. Returns the undo. */
+export function onSavedChange(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
 }
 
 /** Apply a message from the content script. */
@@ -31,16 +42,39 @@ export function receiveStore(m: ToPage) {
       loaded = true;
       migrate();
     }
+    changed();
   } else if (m.type === 'watch') {
     watched = m.ids;
+  } else if (m.type === 'file') {
+    fileWaits.get(m.req)?.(m.data && m.mime ? new Blob([m.data], { type: m.mime }) : undefined);
+    fileWaits.delete(m.req);
   }
 }
 
 export const getSaved = (id: string): Saved | undefined => saved.get(id);
+export const allSaved = (): Saved[] => [...saved.values()];
 
 export function putSaved(entry: Saved) {
   saved.set(entry.id, mergeSaved(saved.get(entry.id), entry));
   post({ type: 'save', entry });
+  changed();
+}
+
+/** Keep a message's media file for good. Hands `bytes` over: don't use them after. */
+export function putFile(id: string, mime: string, bytes: Uint8Array<ArrayBuffer>) {
+  saved.set(id, mergeSaved(saved.get(id), { id, file: { mime, size: bytes.byteLength } }));
+  const data = bytes.byteLength === bytes.buffer.byteLength ? bytes.buffer : bytes.slice().buffer;
+  post({ type: 'file', id, mime, data }, [data]);
+  changed();
+}
+
+/** A kept media file, or undefined when there is none. */
+export function getFile(id: string): Promise<Blob | undefined> {
+  const req = nextReq++;
+  return new Promise((resolve) => {
+    fileWaits.set(req, resolve);
+    post({ type: 'file?', id, req });
+  });
 }
 
 /** Flip a feature's setting (its own hotkey, e.g. Alt+B for privacy blur). */

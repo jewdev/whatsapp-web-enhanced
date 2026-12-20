@@ -39,6 +39,7 @@ read or fake them through `window.postMessage`.
 | `src/popup/` | Popup |
 | `src/options/` | Settings page |
 | `src/saved/` | Saved messages page |
+| `src/shared/saved-view.ts` | Saved message cards and filters, shared by that page and the panel on WhatsApp Web |
 | `src/shared/theme.ts`, `glass.css`, `lens.ts` | Theme and glass of the extension's pages, from Glassgram |
 | `src/shared/updates.ts` | Update check against GitHub releases |
 | `promo/` | The promo video, rendered from HTML scenes (see [promo/README.md](../promo/README.md)) |

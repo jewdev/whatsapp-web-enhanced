@@ -30,7 +30,7 @@ const POLL_MS = 500;
   const undo = new Map<FeatureKey, Undo>();
   const health: HealthReport = {};
 
-  const send = (m: FromPage) => port?.postMessage(m);
+  const send = (m: FromPage, transfer: Transferable[] = []) => port?.postMessage(m, transfer);
 
   function offer() {
     port?.close();
