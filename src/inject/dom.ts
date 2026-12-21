@@ -99,7 +99,13 @@ export function addStyle(css: string): Undo {
 }
 
 
-export const isDark = () => document.body.classList.contains('dark') || matchMedia('(prefers-color-scheme: dark)').matches;
+/** Light or dark for the extension's panels: the theme picked in settings (data-wwe-theme, set by the
+ * content script), or with System, WhatsApp's own. */
+export const isDark = () => {
+  const theme = document.documentElement.dataset.wweTheme;
+  if (theme === 'light' || theme === 'dark') return theme === 'dark';
+  return document.body.classList.contains('dark') || matchMedia('(prefers-color-scheme: dark)').matches;
+};
 
 /**
  * The extension's glass (Glassgram's Frosted, src/shared/glass.css) for panels drawn inside WhatsApp:

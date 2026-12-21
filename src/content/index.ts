@@ -85,9 +85,17 @@ window.addEventListener(
 
 setTimeout(() => port || window.postMessage({ type: RETRY }, location.origin), 1000);
 
-// The glass picked in settings (Frosted, Liquid or Clear) for the panels drawn on the page: the page
-// shares this DOM, so an attribute on <html> is enough (dom.ts styles from it).
-const setGlass = (ui: unknown) => (document.documentElement.dataset.wweGlass = mergeUi(ui).glass);
+// The glass (Frosted, Liquid or Clear) and theme (System, Light or Dark) picked in settings, for the
+// panels drawn on the page: the page shares this DOM, so attributes on <html> are enough (dom.ts reads
+// them). Panels already open switch light or dark at once.
+const setGlass = (stored: unknown) => {
+  const ui = mergeUi(stored);
+  const root = document.documentElement;
+  root.dataset.wweGlass = ui.glass;
+  root.dataset.wweTheme = ui.theme;
+  const dark = ui.theme === 'system' ? !!document.body?.classList.contains('dark') || matchMedia('(prefers-color-scheme: dark)').matches : ui.theme === 'dark';
+  document.querySelectorAll('.wwe-glass').forEach((e) => e.classList.toggle('wwe-dark', dark));
+};
 void chrome.storage.sync.get('ui').then((r) => setGlass(r.ui));
 
 // Other tabs, and the saved-messages page (clear), change storage too.
