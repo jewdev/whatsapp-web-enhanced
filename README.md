@@ -31,7 +31,7 @@
 ## See it in action
 
 <!-- markdownlint-disable-next-line MD034 -- GitHub embeds the video only from a bare URL -->
-https://github.com/user-attachments/assets/791679c6-9f4d-4673-aa29-e3994ed607bd
+https://github.com/user-attachments/assets/56b25d0e-bee5-4b8a-bdb0-b2e4e5e9c379
 
 <sub>The chats in the video are a recreation with fictional people. The extension's pages are real. Source in [promo/](promo/).</sub>
 
