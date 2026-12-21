@@ -7,14 +7,19 @@ import { addStyle, composer, fillComposer, glass } from '../dom';
 import { getQuick, setQuick } from '../store';
 import type { Feature } from '../wa';
 
-const CSS = `.wwe-qr{position:fixed;z-index:10000;max-height:50vh;overflow:auto;padding:6px;border-radius:18px;font-size:14px;line-height:1.4}
-.wwe-qr-item b{font-weight:650;margin-right:8px}
-.wwe-qr-item span{color:var(--g-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+// A compact list (like a menu) above the left of the message box; the editor gets more room.
+const CSS = `.wwe-qr{position:fixed;z-index:10000;max-height:min(360px,50vh);overflow:auto;padding:6px;border-radius:18px;font-size:14.5px;line-height:1.35}
+.wwe-qr-title{padding:6px 12px 4px;font-size:12px;font-weight:600;color:var(--g-muted)}
+.wwe-qr .wwe-qr-item{display:flex;align-items:baseline;gap:10px;padding:10px 12px}
+.wwe-qr .wwe-qr-item b{flex:none;font-weight:650}
+.wwe-qr .wwe-qr-item span{flex:1;min-width:0;color:var(--g-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wwe-qr .wwe-qr-manage{margin-top:4px;border-top:1px solid var(--g-line);border-radius:0 0 12px 12px;color:var(--g-muted);font-size:13.5px}
 .wwe-qr-empty{padding:8px 12px;color:var(--g-muted)}
-.wwe-qr-row{display:grid;grid-template-columns:120px 1fr auto;gap:6px;margin-bottom:6px}
-.wwe-qr textarea{resize:vertical;min-width:0}
-.wwe-qr input{min-width:0}
-.wwe-qr-bar{display:flex;gap:6px;justify-content:flex-end;padding-top:4px}`;
+.wwe-qr-row{display:grid;grid-template-columns:110px 1fr auto;align-items:start;gap:8px;margin-bottom:8px}
+.wwe-qr input{min-width:0;height:34px}
+.wwe-qr textarea{min-width:0;min-height:34px;resize:vertical;line-height:1.35}
+.wwe-qr-row .wwe-g-btn{height:34px;width:34px;padding:0}
+.wwe-qr-bar{display:flex;gap:8px;justify-content:flex-end;padding:4px 0 2px}`;
 
 export const QUICK_REPLIES: Feature = {
   key: 'quickReplies',
@@ -31,12 +36,13 @@ export const QUICK_REPLIES: Feature = {
       pop = undefined;
       managing = false;
     };
-    const open = (box: HTMLElement) => {
+    const open = (box: HTMLElement, wide = false) => {
       pop ??= document.body.appendChild(el('div', glass('wwe-qr')));
       pop.setAttribute('role', 'listbox');
       pop.ariaLabel = 'Quick replies';
       const r = box.closest('footer')?.getBoundingClientRect() ?? box.getBoundingClientRect();
-      Object.assign(pop.style, { left: `${r.left + 8}px`, width: `${r.width - 16}px`, bottom: `${innerHeight - r.top + 6}px` });
+      const width = Math.min(r.width - 16, wide ? 620 : 420);
+      Object.assign(pop.style, { left: `${r.left + 8}px`, width: `${width}px`, bottom: `${innerHeight - r.top + 6}px` });
       return pop;
     };
     const pick = (q: QuickReply) => {
@@ -49,7 +55,10 @@ export const QUICK_REPLIES: Feature = {
       const p = open(box);
       shown = items;
       active = Math.min(active, Math.max(0, items.length - 1));
+      const title = el('div', 'wwe-qr-title', 'Quick replies');
+      title.ariaHidden = 'true'; // the list itself is labelled
       p.replaceChildren(
+        title,
         ...items.map((q, i) => {
           const b = el('button', 'wwe-qr-item wwe-g-item');
           b.type = 'button';
@@ -62,14 +71,14 @@ export const QUICK_REPLIES: Feature = {
         }),
       );
       if (!items.length) p.append(el('div', 'wwe-qr-empty', getQuick().length ? 'No reply with that shortcut.' : 'No quick replies yet.'));
-      const manage = el('button', 'wwe-qr-item wwe-g-item', '✎ Manage quick replies');
+      const manage = el('button', 'wwe-qr-item wwe-g-item wwe-qr-manage', '✎ Manage quick replies');
       manage.type = 'button';
       manage.addEventListener('click', () => edit(box));
       p.append(manage);
     };
 
     const edit = (box: HTMLElement) => {
-      const p = open(box);
+      const p = open(box, true);
       managing = true;
       p.removeAttribute('role');
       const rows = el('div');
