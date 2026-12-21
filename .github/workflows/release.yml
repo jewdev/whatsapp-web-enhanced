@@ -34,15 +34,25 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npm run build:firefox
 
       # The settings page's update card links this asset by name (ZIP_NAME in src/shared/updates.ts).
       - name: Zip dist
         run: (cd dist && zip -r ../whatsapp-web-enhanced.zip .)
 
+      # For addons.mozilla.org: the Firefox build, and the source its reviewers rebuild it from.
+      - name: Zip Firefox build and source
+        run: |
+          (cd dist-firefox && zip -r ../whatsapp-web-enhanced-firefox.zip .)
+          git archive --format=zip -o whatsapp-web-enhanced-source.zip HEAD
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
-          path: whatsapp-web-enhanced.zip
+          path: |
+            whatsapp-web-enhanced.zip
+            whatsapp-web-enhanced-firefox.zip
+            whatsapp-web-enhanced-source.zip
           if-no-files-found: error
 
   publish:
@@ -58,5 +68,8 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
-          files: whatsapp-web-enhanced.zip
+          files: |
+            whatsapp-web-enhanced.zip
+            whatsapp-web-enhanced-firefox.zip
+            whatsapp-web-enhanced-source.zip
           generate_release_notes: true

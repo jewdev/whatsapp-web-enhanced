@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:firefox": "tsc --noEmit && vite build --mode firefox",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "icons": "node scripts/icons.mjs"

@@ -318,7 +318,9 @@ $('saved-count').textContent = savedCount === 1 ? '1 message kept' : `${savedCou
 // The popup's "Find a setting" opens this page with ?q=: start with that search.
 $<HTMLInputElement>('search').value = new URLSearchParams(location.search).get('q') ?? '';
 render();
-if (ui.updates) void checkUpdates(false);
+// Firefox updates the add-on itself from addons.mozilla.org, so the GitHub check is Chrome only.
+if (location.protocol === 'moz-extension:') $('updates').hidden = $('updates-auto').hidden = true;
+else if (ui.updates) void checkUpdates(false);
 else renderUpdates(await loadUpdates());
 
 chrome.storage.onChanged.addListener((changes, area) => {

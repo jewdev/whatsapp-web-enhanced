@@ -3,7 +3,7 @@ import pkg from './package.json' with { type: 'json' };
 
 const WA = ['https://web.whatsapp.com/*'];
 
-export default defineManifest({
+export default defineManifest(({ mode }) => ({
   manifest_version: 3,
   name: 'WhatsApp Web Enhanced',
   version: pkg.version,
@@ -17,6 +17,14 @@ export default defineManifest({
     { matches: WA, js: ['src/inject/main-world.ts'], run_at: 'document_start', world: 'MAIN' },
     { matches: WA, js: ['src/content/index.ts'], run_at: 'document_start' },
   ],
-  // 111: first Chrome with `world: 'MAIN'` content scripts in the manifest.
-  minimum_chrome_version: '111',
-});
+  ...(mode === 'firefox'
+    ? {
+        // The id is permanent once on addons.mozilla.org. 140: first Firefox with the built-in data
+        // consent that `data_collection_permissions` needs (and past 128, the first with MAIN world scripts).
+        browser_specific_settings: { gecko: { id: 'whatsapp-web-enhanced@jewdev', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } } },
+      }
+    : {
+        // 111: first Chrome with `world: 'MAIN'` content scripts in the manifest.
+        minimum_chrome_version: '111',
+      }),
+}));

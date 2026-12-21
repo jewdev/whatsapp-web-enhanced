@@ -5,6 +5,7 @@ Requires Node.js 20 or later. See the [README](../README.md#install) for loading
 ```sh
 npm run dev       # dev build with hot reload (load dist/ the same way)
 npm run build     # typecheck and production build into dist/
+npm run build:firefox  # the same for Firefox, into dist-firefox/
 npm test          # unit tests
 npm run icons     # redraw public/icons/*.png
 ```
@@ -13,6 +14,22 @@ Releases are built by `.github/workflows/release.yml` when you push a tag matchi
 version (e.g. `git tag v0.2.0 && git push origin v0.2.0`). It attaches `whatsapp-web-enhanced.zip`, the
 asset the settings page's update card links (`ZIP_NAME` in `src/shared/updates.ts`). Release notes are
 GitHub's generated notes; the update card shows them to users, so write PR titles for them.
+
+## Firefox
+
+`npm run build:firefox` builds the Firefox version into `dist-firefox/`, with the same code. The
+manifest gets `browser_specific_settings.gecko`: the add-on id (`whatsapp-web-enhanced@jewdev`, fixed
+once it's on addons.mozilla.org), Firefox 140 or later, and `data_collection_permissions: none`, which
+addons.mozilla.org requires of new add-ons. Firefox updates add-ons from addons.mozilla.org, so the
+settings page hides the GitHub update check there.
+
+To try it, open `about:debugging#/runtime/this-firefox`, press **Load Temporary Add-on** and pick
+`dist-firefox/manifest.json`. `npx web-ext lint` in `dist-firefox/` runs the addons.mozilla.org checks.
+
+A release also attaches `whatsapp-web-enhanced-firefox.zip` and `whatsapp-web-enhanced-source.zip`.
+Upload the first at addons.mozilla.org. The build is bundled and minified, so reviewers ask for the
+second, the source, with these build steps: Node.js 22, `npm ci`, `npm run build:firefox`; the output is
+`dist-firefox/`.
 
 ## How it works
 
