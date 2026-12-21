@@ -1,9 +1,9 @@
 // Privacy blur (with the real popup's privacy switches) and the chat tools: online alerts, export, pins.
-import { SCENES, PV, CH } from '../timeline.js';
+import { SCENES, PV, CH, RP } from '../timeline.js';
 import { h, clamp, ease, prog, lerp, style, pointIn } from '../lib.js';
 import { ic, cursor, extFrame, driveSwitch, scrollTo, POPUP_W } from '../kit.js';
 import { bubble, ICON, PEOPLE } from '../wa.js';
-import { chatStage } from './messages.js';
+import { chatStage, popIn } from './messages.js';
 
 const POP_H = 600;
 
@@ -123,6 +123,52 @@ export function chats() {
         clicks: [CH.bell, CH.exportClick],
         shapes: [[0, 'hand']],
         show: [start + 0.2, end + 1],
+      });
+    },
+  };
+}
+
+// Quick replies: "/" in the message box opens the extension's glass list (src/inject/features/quick-replies.ts).
+const REPLIES = [
+  ['omw', 'On my way {name}, there by {time} 🚗'],
+  ['thx', 'Thanks {name}, you’re the best!'],
+  ['call', 'Can’t talk now, I’ll call you back'],
+];
+
+export function replies() {
+  const [start, end] = SCENES.replies;
+  const s = chatStage({ active: 'noa' }, ['Type */ for *quick replies.', 'It fills in *{name} and *{time}.']);
+  s.app.msgs.append(bubble('Are you close? We’re at the entrance', { time: '14:31' }).el);
+  const sent = bubble('On my way Noa, there by 14:40 🚗', { me: true, time: '14:32' });
+  s.app.msgs.append(sent.el);
+  const box = s.app.foot.querySelector('.wa-foot__box span');
+  const list = h('div', { class: 'wwe-qr wwe-glass wwe-dark abs', role: 'listbox' }, h('div', { class: 'wwe-qr-title' }, 'Quick replies'));
+  const items = REPLIES.map(([k, text]) => {
+    const b = h('div', { class: 'wwe-qr-item wwe-g-item' }, h('b', {}, `/${k}`), h('span', {}, text));
+    list.append(b);
+    return b;
+  });
+  list.append(h('div', { class: 'wwe-qr-item wwe-g-item wwe-qr-manage' }, '✎ Manage quick replies'));
+  s.app.main.append(list);
+  const cur = cursor(s.root);
+  return {
+    root: s.root,
+    update(t) {
+      s.caps[0].update(t, start + 0.15, RP.pick - 0.2);
+      s.caps[1].update(t, RP.pick + 0.1);
+      const text = t >= RP.send ? '' : t >= RP.pick ? sent.body.textContent : t >= RP.slash ? '/' : '';
+      box.textContent = text || 'Type a message';
+      box.style.color = text ? '#e9edef' : '';
+      const lp = Math.min(prog(t, RP.slash + 0.05, RP.slash + 0.35, ease.outQuart), 1 - prog(t, RP.pick, RP.pick + 0.15));
+      style(list, { opacity: String(lp), transform: `translateY(${(1 - lp) * 8}px)`, visibility: lp ? 'visible' : 'hidden' });
+      items.forEach((b, i) => b.setAttribute('aria-selected', String(i === 0)));
+      popIn(sent.el, t, RP.send);
+      const at = (el, x = 0.3) => () => pointIn(el, s.root, x, 0.5);
+      cur.update(t, {
+        path: [[start + 0.4, { x: 1300, y: 980 }], [RP.slash + 0.4, { x: 1150, y: 960 }], [RP.pick - 0.15, at(items[0])], [RP.pick + 0.6, at(items[0])], [end + 1, { x: 1350, y: 1000 }]],
+        clicks: [RP.pick],
+        shapes: [[0, 'arrow'], [RP.slash + 0.5, 'hand']],
+        show: [start + 0.4, end + 1],
       });
     },
   };

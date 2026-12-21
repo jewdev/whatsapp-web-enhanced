@@ -1,4 +1,4 @@
-/* WhatsApp-Web-Enhanced promo: composition styles. */
+/* WhatsApp Web Enhanced promo: composition styles. */
 
 :root {
   --display: 'Segoe UI Variable Display', 'SF Pro Display', -apple-system, 'Segoe UI', Inter, Roboto, sans-serif;
@@ -190,3 +190,15 @@ body { font: 15px/1.45 var(--text); color: var(--ink); -webkit-font-smoothing: a
 .wwe-toast { position: absolute; left: 50%; bottom: 84px; z-index: 5; transform: translateX(-50%); padding: 11px 18px; border-radius: 10px; background: #111b21; color: #fff; font: 15px 'Segoe UI', sans-serif; box-shadow: 0 6px 20px rgb(0 0 0 / 0.45); white-space: nowrap; }
 .keycap { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 14px; background: rgb(255 255 255 / 0.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 20px 40px -20px rgb(0 0 0 / 0.8); font: 600 24px/1 var(--text); }
 .keycap kbd { min-width: 46px; height: 42px; padding: 0 12px; display: inline-grid; place-items: center; border-radius: 9px; background: #262a36; color: var(--ink); font: 650 19px/1 var(--text); box-shadow: 0 4px 0 #0b0c12, inset 0 1px 0 rgb(255 255 255 / 0.14); }
+
+/* The extension's dark glass and quick replies list, copied from src/inject/dom.ts and src/inject/features/quick-replies.ts. */
+.wwe-glass { --g-bg: rgb(30 33 46 / 0.72); --g-fill: rgb(255 255 255 / 0.1); --g-line: rgb(255 255 255 / 0.08); --g-ink: #f2f4fa; --g-muted: #a3a9ba; --g-rim: rgb(255 255 255 / 0.32); --g-rim-low: rgb(255 255 255 / 0.06); background: var(--g-bg); color: var(--g-ink); backdrop-filter: blur(24px) saturate(120%); box-shadow: inset 0 1px 0 var(--g-rim-low), 0 30px 60px -30px rgb(0 0 0 / 0.75), 0 2px 8px -2px rgb(0 0 0 / 0.35); font-family: 'Segoe UI', sans-serif; box-sizing: border-box; }
+.wwe-glass::before { content: ''; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(155deg, var(--g-rim) 0%, var(--g-rim-low) 28%, transparent 55%, var(--g-rim-low) 85%, var(--g-rim) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; pointer-events: none; }
+.wwe-g-item { display: block; width: 100%; padding: 9px 12px; border-radius: 10px; box-sizing: border-box; }
+.wwe-g-item[aria-selected=true] { background: var(--g-fill); }
+.wwe-qr { left: 8px; bottom: 68px; width: 420px; z-index: 5; padding: 6px; border-radius: 18px; font-size: 14.5px; line-height: 1.35; }
+.wwe-qr-title { padding: 6px 12px 4px; font-size: 12px; font-weight: 600; color: var(--g-muted); }
+.wwe-qr .wwe-qr-item { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px; }
+.wwe-qr .wwe-qr-item b { flex: none; font-weight: 650; }
+.wwe-qr .wwe-qr-item span { flex: 1; min-width: 0; color: var(--g-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wwe-qr .wwe-qr-manage { margin-top: 4px; border-top: 1px solid var(--g-line); border-radius: 0 0 12px 12px; color: var(--g-muted); font-size: 13.5px; }

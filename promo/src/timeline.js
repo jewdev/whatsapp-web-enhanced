@@ -15,10 +15,11 @@ export const SCENES = {
   details: [37.5, 43.5],
   privacy: [43.5, 50.5],
   chats: [50.5, 57],
-  saved: [57, 62.5],
-  settings: [62.5, 69.5],
-  local: [69.5, 74],
-  cta: [74, 81],
+  replies: [57, 63.5],
+  saved: [63.5, 69],
+  settings: [69, 76],
+  local: [76, 80.5],
+  cta: [80.5, 87.5],
 };
 
 export const DURATION = SCENES.cta[1];
@@ -37,6 +38,7 @@ export const VO = { placeholder: at('viewOnce', 0.6), ask: at('viewOnce', 2.0), 
 export const DT = { devices: all('details', [1.0, 1.3, 1.6]), hover: at('details', 3.0), receipts: at('details', 3.6) };
 export const PV = { blur: at('privacy', 1.0), hover: at('privacy', 2.2), unhover: at('privacy', 3.3), toggles: all('privacy', [4.2, 4.7, 5.2, 5.7]) };
 export const CH = { bell: at('chats', 1.0), online: at('chats', 2.2), exportClick: at('chats', 3.6), file: at('chats', 4.0) };
+export const RP = { slash: at('replies', 1.0), pick: at('replies', 2.6), send: at('replies', 4.3) };
 export const SV = { search: at('saved', 2.4) };
 export const SE = { toggle: at('settings', 1.8), find: at('settings', 3.0), popup: at('settings', 4.6), popupClose: at('settings', 6.4) };
 export const LO = { lines: all('local', [1.1, 1.7, 2.3]) };
@@ -65,6 +67,10 @@ export const CUES = [
   { t: CH.online, sfx: 'success', v: 0.55 },
   { t: CH.exportClick, sfx: 'click', v: 0.8 },
   { t: CH.file, sfx: 'pop', v: 0.45 },
+  { t: RP.slash, sfx: 'tick', v: 0.4 },
+  { t: RP.slash + 0.06, sfx: 'shimmer', v: 0.35 },
+  { t: RP.pick, sfx: 'click', v: 0.7 },
+  { t: RP.send, sfx: 'pop', v: 0.45 },
   ...[0, 1, 2, 3, 4].map((i) => ({ t: SV.search + i * 0.08, sfx: 'tick', v: 0.22 })),
   { t: SE.toggle, sfx: 'click', v: 0.55 },
   { t: SE.toggle + 0.08, sfx: 'toggle', v: 0.6 },
@@ -74,5 +80,5 @@ export const CUES = [
   { t: SCENES.cta[0] - 0.1, sfx: 'whoosh', v: 0.7 },
   { t: CT.brand, sfx: 'impact', v: 0.85 },
   // transitions between feature scenes
-  ...['glass', 'deleted', 'edited', 'viewOnce', 'details', 'privacy', 'chats', 'saved', 'settings', 'local'].map((k) => ({ t: SCENES[k][0] - 0.12, sfx: 'swish', v: 0.32 })),
+  ...['glass', 'deleted', 'edited', 'viewOnce', 'details', 'privacy', 'chats', 'replies', 'saved', 'settings', 'local'].map((k) => ({ t: SCENES[k][0] - 0.12, sfx: 'swish', v: 0.32 })),
 ].sort((a, b) => a.t - b.t);

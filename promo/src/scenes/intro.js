@@ -48,7 +48,7 @@ export function hero() {
   const logo = h('img', { src: '/repo/docs/icon.svg', width: '230', height: '230', style: { display: 'block' } });
   const sheen = h('div', { class: 'abs', style: { top: '-50%', left: '-60%', width: '50%', height: '200%', background: 'linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent)', transform: 'rotate(20deg)' } });
   logoBox.append(logo, sheen);
-  const title = caption({ title: 'Meet *WhatsApp-Web-Enhanced.', x: 0, y: 560, width: 1920, size: 96 });
+  const title = caption({ title: 'Meet *WhatsApp *Web *Enhanced.', x: 0, y: 560, width: 1920, size: 96 });
   title.el.style.textAlign = 'center';
   const tag = h('p', { class: 'abs', style: { left: '0', right: '0', top: '712px', margin: '0', textAlign: 'center', font: '500 40px/1.2 var(--display)', color: 'var(--ink-2)', letterSpacing: '-0.015em' } }, 'Keep what others delete. See more of every message.');
   root.append(glow, ripple, logoBox, title.el, tag);

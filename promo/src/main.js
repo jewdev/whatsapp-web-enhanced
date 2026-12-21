@@ -3,7 +3,7 @@ import { SCENES, DURATION, XFADE, FPS } from './timeline.js';
 import { h, prog, ease, style } from './lib.js';
 import { problem, hero } from './scenes/intro.js';
 import { deleted, edited, viewOnce, details } from './scenes/messages.js';
-import { privacy, chats } from './scenes/tools.js';
+import { privacy, chats, replies } from './scenes/tools.js';
 import { glass, savedScene, settingsScene } from './scenes/pages.js';
 import { local, cta } from './scenes/outro.js';
 
@@ -22,7 +22,7 @@ function updateBg(t) {
 }
 
 // ---------------- scenes ----------------
-const makers = { problem, hero, glass, deleted, edited, viewOnce, details, privacy, chats, saved: savedScene, settings: settingsScene, local, cta };
+const makers = { problem, hero, glass, deleted, edited, viewOnce, details, privacy, chats, replies, saved: savedScene, settings: settingsScene, local, cta };
 const scenes = Object.entries(makers).map(([key, make]) => {
   const s = make();
   s.key = key;

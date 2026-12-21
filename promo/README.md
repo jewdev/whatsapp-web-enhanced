@@ -1,6 +1,6 @@
-# WhatsApp-Web-Enhanced promo video
+# WhatsApp Web Enhanced promo video
 
-Source for `docs/whatsapp-web-enhanced-promo.mp4` (and `.webm`): an 81 second, 1920×1080 product video.
+Source for `docs/whatsapp-web-enhanced-promo.mp4` (and `.webm`): an 87.5 second, 1920×1080 product video.
 
 Every frame is rendered from HTML in headless Chromium, then encoded with FFmpeg. The soundtrack and
 sound effects are synthesized in code, so no stock footage, music, or samples are involved. The pipeline
