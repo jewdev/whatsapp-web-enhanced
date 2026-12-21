@@ -48,12 +48,27 @@ export const QUICK_REPLIES: Feature = {
     let active = 0;
     let managing = false;
 
+    // While open, watch the message box itself: deleting its last character fires no input event
+    // (Lexical handles it in keydown), only a change to the box (Dec 2026).
+    let watcher: MutationObserver | undefined;
     const close = () => {
+      watcher?.disconnect();
+      watcher = undefined;
       pop?.remove();
       pop = undefined;
       managing = false;
     };
+    // Show the list while the box holds "/word"; otherwise close, the editor included.
+    const check = (box: HTMLElement) => {
+      const items = quickMatches(getQuick(), box.innerText);
+      if (!items) close();
+      else if (!managing) list(box, items);
+    };
     const open = (box: HTMLElement, wide = false) => {
+      if (!watcher) {
+        watcher = new MutationObserver(() => check(box));
+        watcher.observe(box, { subtree: true, childList: true, characterData: true });
+      }
       pop ??= document.body.appendChild(el('div', glass('wwe-qr')));
       pop.setAttribute('role', 'listbox');
       pop.ariaLabel = 'Quick replies';
@@ -145,15 +160,11 @@ export const QUICK_REPLIES: Feature = {
       if (!getQuick().length) row({ shortcut: '', text: '' }).focus();
     };
 
-    // After `beforeinput`: Lexical inserts the first character of an empty box itself, with no `input` event.
+    // Opening, after `beforeinput`: Lexical inserts the first character of an empty box itself, with no
+    // `input` event.
     const onInput = (e: Event) => {
       const box = composer();
-      if (managing || !box?.contains(e.target as Node)) return;
-      setTimeout(() => {
-        const items = quickMatches(getQuick(), box.innerText);
-        if (items) list(box, items);
-        else close();
-      });
+      if (box?.contains(e.target as Node)) setTimeout(() => check(box));
     };
     // Capture: before WhatsApp's own Enter (send) and arrow handling.
     const onKey = (e: KeyboardEvent) => {
