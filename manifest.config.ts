@@ -4,6 +4,10 @@ import { REPO } from './src/shared/updates';
 
 const WA = ['https://web.whatsapp.com/*'];
 
+// GitHub hosts the update check and the release files one-click updates download (Chrome only: Firefox
+// updates itself, and a new host permission would hold its automatic update for the user's approval).
+const GITHUB = ['https://api.github.com/*', 'https://github.com/*', 'https://release-assets.githubusercontent.com/*', 'https://objects.githubusercontent.com/*'];
+
 export default defineManifest(({ mode }) => ({
   manifest_version: 3,
   name: 'WhatsApp Web Enhanced',
@@ -12,8 +16,11 @@ export default defineManifest(({ mode }) => ({
   icons: { 16: 'icons/16.png', 32: 'icons/32.png', 48: 'icons/48.png', 128: 'icons/128.png' },
   action: { default_popup: 'src/popup/index.html', default_icon: { 16: 'icons/16.png', 32: 'icons/32.png' } },
   options_ui: { page: 'src/options/index.html', open_in_tab: true },
-  permissions: ['storage', 'unlimitedStorage'],
-  host_permissions: WA,
+  // Firefox has no extension service workers: there the background runs as an event page.
+  background: mode === 'firefox' ? { scripts: ['src/background/index.ts'], type: 'module' } : { service_worker: 'src/background/index.ts', type: 'module' },
+  // `downloads` is Chrome only too: Firefox asks before adding it, which would hold its automatic update.
+  permissions: ['storage', 'unlimitedStorage', 'alarms', ...(mode === 'firefox' ? [] : ['downloads'])],
+  host_permissions: mode === 'firefox' ? WA : [...WA, ...GITHUB],
   content_scripts: [
     { matches: WA, js: ['src/inject/main-world.ts'], run_at: 'document_start', world: 'MAIN' },
     { matches: WA, js: ['src/content/index.ts'], run_at: 'document_start' },

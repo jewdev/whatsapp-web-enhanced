@@ -98,4 +98,3 @@ body { width: 440px; padding: 12px 12px 10px; font-size: 14px; }
 
 /* a feature WhatsApp Web reports as not working: its icon turns red */
 .quick__row.is-broken .quick__icon { background: var(--risk-soft); color: var(--risk); }
-.update__notes .notes { white-space: pre-wrap; }

@@ -52,12 +52,22 @@ install. Mozilla signs it, and Firefox keeps it up to date.
 5. Reload WhatsApp Web.
 
 > [!IMPORTANT]
-> Keep the unzipped folder where it is. The browser reads the extension from it, so moving or
-> deleting it disables the extension.
+> Keep the unzipped folder where it is, and leave **Developer mode** on. The browser reads the
+> extension from that folder, so moving or deleting it disables the extension. With Developer mode off,
+> Chrome turns the extension off the next time it reloads, for example after an update.
 
-**To update**, press **Check now** in the **Upkeep** card of the settings page. When a new version is
-out, the page shows what changed and links the ZIP: unzip it over the old folder and press **Reload
-extension**.
+**To update**, wait for the **NEW** badge on the extension's icon, or press **Check now** in the **Upkeep**
+card of the settings page. The settings page shows what changed. Press **Update now**. The first time,
+it asks for the folder you picked with **Load unpacked**, because browsers don't tell extensions where
+they live. **Show me where it is** opens the page that lists the path, and picking the folder around it
+(like Downloads) works too. It refuses any folder without its own `manifest.json`. After that, it
+downloads the release, checks it carries the signature the release build makes, writes it into that
+folder and reloads itself. If writing fails, it puts the old files back. A release that asks for new
+permissions or sites is never installed in one click: the page lists what it wants and leaves the update
+to you, with **Update by hand instead** (download the ZIP, unzip it over the folder, press **Reload
+extension**). Brave ships with one-click updates off; the settings page says how to turn them on.
+
+On Firefox the add-on updates itself within a day, or press **Update now** on the settings page.
 
 <details>
 <summary>🛠️ Build from source</summary>
@@ -136,9 +146,9 @@ settings, and an update check against GitHub releases. Open it from the gear in 
 ## Privacy
 
 Everything runs in your browser: no server, no analytics. The extension talks to WhatsApp only through
-WhatsApp Web itself, in your logged-in tab. The one exception is the update check: when the settings page
-opens (at most twice a day) it asks GitHub's public API for this repository's releases, sending nothing
-about you. Turn off **Check automatically** in the **Upkeep** card to stop it.
+WhatsApp Web itself, in your logged-in tab. The one exception is the update check: twice a day it asks
+GitHub's public API for this repository's releases, sending nothing about you. Turn off **Check
+automatically** in the **Upkeep** card to stop it.
 
 Settings sync through `chrome.storage.sync`. Saved messages stay in this browser's extension storage.
 
@@ -148,7 +158,11 @@ Settings sync through `chrome.storage.sync`. Saved messages stay in this browser
 | Permission | Why |
 | :--- | :--- |
 | `storage`, `unlimitedStorage` | Your settings, and saved messages without a size cap |
+| `alarms` | Checking for updates twice a day |
+| `downloads` | Saving a release ZIP when you update by hand (Chrome, Edge and Brave) |
 | `web.whatsapp.com` | Working on WhatsApp Web |
+| `api.github.com` | Reading this repository's releases for the update check (Chrome, Edge and Brave; Firefox reads them without a permission) |
+| `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | Downloading a release when you press **Update now** (Chrome, Edge and Brave) |
 
 </details>
 

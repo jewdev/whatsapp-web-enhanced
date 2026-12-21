@@ -8,8 +8,11 @@ import { groupIcon } from '../shared/icons';
 import { followGlass } from '../shared/lens';
 import { DEFAULTS, FEATURES, GROUPS, HEALTH_TEXT, mergeSettings, type FeatureInfo, type GroupKey, type HealthReport, type Settings } from '../shared/settings';
 import { GLASS_LABEL, GLASS_ORDER, initTheme, saveUi, THEME_LABEL, THEME_ORDER, themeIcon, mergeUi, UI_DEFAULTS, type Ui } from '../shared/theme';
-import { availableUpdate, CHECK_EVERY_MS, fetchReleases, RELEASES_URL, type UpdateState } from '../shared/updates';
+import { downloadRelease, renderReleaseNotes } from '../shared/release-notes';
+import { SIGNING_KEY } from '../shared/signing-key';
+import { availableUpdate, between, loadUpdateState, newerThan, onUpdateStateChanged, patchUpdateState, RELEASES_URL, type Release, type UpdateState } from '../shared/updates';
 import { groupFromHash, panelShown } from './groups';
+import { canSelfUpdate, forgetFolder, isBrave, savedFolder, selfUpdate, showInstallFolder, UpdateError, type Step } from './self-update';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const VERSION = chrome.runtime.getManifest().version;
@@ -218,56 +221,194 @@ for (const key of ['animations', 'updates'] as const) {
   $<HTMLInputElement>(`ui-${key}`).addEventListener('change', async (e) => {
     await saveUi({ [key]: (e.target as HTMLInputElement).checked });
     showStatus('Saved');
-    if (key === 'updates' && ui.updates) void checkUpdates(false);
   });
 }
 
 // ---------------- updates ----------------
-const loadUpdates = async () => ((await chrome.storage.local.get('updates')).updates as UpdateState | undefined) ?? { releases: [] };
+// As in Glassgram: the background checks, this page shows the result, the notes of every version since
+// the installed one, "What's new" after an update, and installs an update in one click where it can.
+/** Firefox installs Mozilla-signed updates itself: no folder or ZIP steps there. */
+const FIREFOX = location.protocol === 'moz-extension:';
+let checking = false;
+let installing = false;
+let folderAsked = false;
+const KEEP_OPEN = 'Keep this page open. WhatsApp Web Enhanced reloads when it is done.';
+let downloadId: number | undefined;
+const STEP_LABEL: Record<Step, string> = { folder: 'Waiting for folder…', download: 'Downloading…', install: 'Installing…' };
+
+function ago(ts: number): string {
+  const min = Math.round((Date.now() - ts) / 60000);
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} min ago`;
+  const h = Math.round(min / 60);
+  return h < 24 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
+}
 
 function renderUpdates(state: UpdateState) {
-  const next = availableUpdate(state, VERSION);
-  const status = $('update-status');
-  status.className = 'updates__status';
-  if (next) {
-    status.textContent = `Version ${next.version} is out.`;
-    status.classList.add('is-new');
-  } else if (state.error) {
-    status.textContent = `Couldn't check: ${state.error}`;
-    status.classList.add('is-error');
-  } else if (state.checkedAt) {
-    const when = new Date(state.checkedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-    status.textContent = state.releases.length ? `Up to date. Checked ${when}.` : `No releases yet. Checked ${when}.`;
-  } else status.textContent = `You have v${VERSION}.`;
+  const pending = newerThan(state.releases, VERSION);
+  const update = availableUpdate(state, VERSION);
 
-  $('update').hidden = !next;
-  if (!next) return;
-  $('update-title').textContent = `Version ${next.version} is ready`;
-  $('update-sub').textContent = `You have v${VERSION}.`;
-  $('update-notes').textContent = next.notes.trim() || 'No notes for this release.';
-  $<HTMLAnchorElement>('update-download').href = next.zipUrl ?? next.url ?? RELEASES_URL;
-  $('update-skip').onclick = async () => {
-    const s = { ...(await loadUpdates()), skipped: next.version };
-    await chrome.storage.local.set({ updates: s });
-    renderUpdates(s);
+  // Sidebar status line.
+  const status = $('update-status');
+  status.classList.toggle('is-new', !checking && !!pending.length);
+  status.classList.toggle('is-error', !checking && !pending.length && !!state.error);
+  if (checking) status.textContent = 'Checking…';
+  else if (pending.length) {
+    const link = el('a', '', `Version ${pending[0].version} is available`);
+    link.href = '#update';
+    // A skipped version stays reachable from here.
+    link.addEventListener('click', () => state.skipped && patchUpdateState({ skipped: undefined }));
+    status.replaceChildren(link);
+  } else if (state.error) status.textContent = state.error;
+  else status.textContent = state.checkedAt ? `Up to date · checked ${ago(state.checkedAt)}` : 'Not checked yet';
+
+  // "Update available" card, with the notes of every version since the installed one.
+  $('update').hidden = !update;
+  if (update) {
+    $('update-card-title').textContent = `Version ${update.version} is available`;
+    $('update-card-sub').textContent = `You have ${VERSION}.${pending.length > 1 ? ` Changes from ${pending.length} new versions below.` : ' Here is what changed.'}`;
+    $('update-card-notes').replaceChildren(renderReleaseNotes(pending));
+    const dl = $<HTMLButtonElement>('update-download');
+    dl.onclick = async () => {
+      dl.disabled = true;
+      dl.textContent = 'Downloading…';
+      try {
+        downloadId = await downloadRelease(update);
+      } catch {
+        dl.disabled = false;
+        dl.textContent = 'Download ZIP';
+        showStatus("Couldn't start the download.", true);
+      }
+    };
+    $('update-skip').onclick = () => patchUpdateState({ skipped: update.version });
+    $('update-firefox').hidden = !FIREFOX;
+    $('update-oneclick').hidden = $('update-manual').hidden = FIREFOX;
+    // Opening the signed .xpi makes Firefox offer to install it; the release page if it has none.
+    if (FIREFOX) $('update-xpi').onclick = () => chrome.tabs.create({ url: update.xpiUrl ?? update.url });
+    else void renderOneClick(update, state);
+  }
+
+  // "What's new" card after an update was installed.
+  const from = state.updatedFrom;
+  $('whats-new').hidden = !from;
+  if (from) {
+    $('whats-new-title').textContent = `Updated to ${VERSION}`;
+    $('whats-new-sub').textContent = `You were on ${from}. Here is what changed.`;
+    const changed = between(state.releases, from, VERSION);
+    const notes = $('whats-new-notes');
+    if (changed.length) notes.replaceChildren(renderReleaseNotes(changed));
+    else {
+      const p = el('p', 'update-card__sub', state.error ? "Release notes couldn't load. " : 'Loading release notes…');
+      if (state.error) {
+        const a = el('a', '', 'See them on GitHub');
+        a.href = RELEASES_URL;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        p.append(a);
+      }
+      notes.replaceChildren(p);
+    }
+  }
+}
+
+/** "Update now" when the browser can write to the extension folder; otherwise the manual steps, open. */
+async function renderOneClick(update: Release, state: UpdateState) {
+  const btn = $<HTMLButtonElement>('update-install');
+  const pick = $<HTMLButtonElement>('update-pick');
+  const note = $('update-install-note');
+  const forget = $('update-forget');
+  const panel = $('update-folder');
+  const supported = canSelfUpdate() && !!update.zipUrl && !!update.zipSha256 && !!update.zipSigUrl && !!SIGNING_KEY;
+  $<HTMLDetailsElement>('update-manual').open ||= !supported;
+  $('update-download').classList.toggle('pill-btn--accent', !supported);
+
+  if (!supported) {
+    btn.hidden = forget.hidden = panel.hidden = true;
+    note.hidden = false;
+    note.classList.remove('is-error');
+    note.textContent = !canSelfUpdate()
+      ? isBrave()
+        ? 'One-click updates are off in Brave. Turn on brave://flags/#file-system-access-api and restart Brave to get an Update now button here.'
+        : "This browser can't update WhatsApp Web Enhanced in one click. Follow the steps below."
+      : "This release can't be installed in one click. Follow the steps below.";
+    return;
+  }
+
+  // No folder yet: "Update now" first explains which folder to pick, then "Choose folder" opens the picker.
+  const folder = await savedFolder();
+  const asking = !folder && folderAsked;
+  btn.hidden = asking;
+  panel.hidden = !asking;
+  forget.hidden = !folder || installing;
+  note.classList.toggle('is-error', !!state.installError);
+  note.hidden = asking && !state.installError && !installing;
+  if (state.installError) note.textContent = state.installError;
+  else if (installing) note.textContent = KEEP_OPEN;
+  else
+    note.textContent = folder
+      ? `Downloads ${update.version}, checks its signature, installs it into your WhatsApp Web Enhanced folder and reloads.`
+      : 'The first time, you show WhatsApp Web Enhanced which folder it runs from.';
+  btn.disabled = pick.disabled = installing;
+
+  const run = async (b: HTMLButtonElement) => {
+    const label = b.textContent;
+    installing = true;
+    btn.disabled = pick.disabled = true;
+    forget.hidden = true;
+    note.hidden = false;
+    note.classList.remove('is-error');
+    note.textContent = KEEP_OPEN;
+    try {
+      await selfUpdate(update, (s) => (b.textContent = STEP_LABEL[s]));
+    } catch (e) {
+      installing = false;
+      b.textContent = label;
+      // Rendered here too: storage doesn't fire a change when the same error repeats.
+      renderUpdates(await patchUpdateState({ installError: e instanceof UpdateError ? e.message : `The update failed (${(e as Error).message}). Your current version was kept.` }));
+    }
+  };
+  btn.onclick = async () => {
+    if (folder) return run(btn);
+    folderAsked = true;
+    await renderOneClick(update, state);
+    pick.focus();
+  };
+  pick.onclick = () => run(pick);
+  $('update-where').onclick = () => showInstallFolder();
+  forget.onclick = async () => {
+    await forgetFolder().catch(() => {});
+    folderAsked = true;
+    renderUpdates(await patchUpdateState({ installError: undefined }));
   };
 }
 
-async function checkUpdates(force: boolean) {
-  const state = await loadUpdates();
-  if (!force && state.checkedAt && Date.now() - state.checkedAt < CHECK_EVERY_MS) return renderUpdates(state);
-  $('update-status').textContent = 'Checking…';
-  let next: UpdateState;
+async function checkNow() {
+  const btn = $<HTMLButtonElement>('update-check');
+  checking = true;
+  btn.disabled = true;
+  renderUpdates(await loadUpdateState());
   try {
-    next = { ...state, releases: await fetchReleases(), checkedAt: Date.now(), error: undefined };
-  } catch (e) {
-    next = { ...state, checkedAt: Date.now(), error: e instanceof Error ? e.message : 'network error' };
+    await chrome.runtime.sendMessage({ type: 'checkUpdates' });
+  } finally {
+    checking = false;
+    btn.disabled = false;
+    renderUpdates(await loadUpdateState());
   }
-  await chrome.storage.local.set({ updates: next });
-  renderUpdates(next);
 }
-$('update-check').addEventListener('click', () => void checkUpdates(true));
+
+$('update-check').addEventListener('click', checkNow);
 $('update-reload').addEventListener('click', () => chrome.runtime.reload());
+$('update-show').addEventListener('click', () => downloadId !== undefined && chrome.downloads.show(downloadId));
+$('whats-new-close').addEventListener('click', () => patchUpdateState({ updatedFrom: undefined }));
+chrome.downloads?.onChanged.addListener((d) => {
+  if (d.id !== downloadId || !d.state) return;
+  const dl = $<HTMLButtonElement>('update-download');
+  const done = d.state.current === 'complete';
+  dl.textContent = done ? 'Downloaded' : d.state.current === 'interrupted' ? 'Download ZIP' : dl.textContent;
+  dl.disabled = d.state.current !== 'interrupted';
+  $('update-show').hidden = !done;
+});
+onUpdateStateChanged((s) => !checking && renderUpdates(s));
 
 // ---------------- your settings ----------------
 $('export').addEventListener('click', () => {
@@ -318,10 +459,8 @@ $('saved-count').textContent = savedCount === 1 ? '1 message kept' : `${savedCou
 // The popup's "Find a setting" opens this page with ?q=: start with that search.
 $<HTMLInputElement>('search').value = new URLSearchParams(location.search).get('q') ?? '';
 render();
-// Firefox updates the add-on itself from addons.mozilla.org, so the GitHub check is Chrome only.
-if (location.protocol === 'moz-extension:') $('updates').hidden = $('updates-auto').hidden = true;
-else if (ui.updates) void checkUpdates(false);
-else renderUpdates(await loadUpdates());
+renderUpdates(await loadUpdateState());
+if (location.hash === '#update') $('update').scrollIntoView();
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.health) {

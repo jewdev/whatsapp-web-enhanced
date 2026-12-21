@@ -11,9 +11,27 @@ npm run icons     # redraw public/icons/*.png
 ```
 
 Releases are built by `.github/workflows/release.yml` when you push a tag matching the `package.json`
-version (e.g. `git tag v0.2.0 && git push origin v0.2.0`). It attaches `whatsapp-web-enhanced.zip`, the
-asset the settings page's update card links (`ZIP_NAME` in `src/shared/updates.ts`). Release notes are
-GitHub's generated notes; the update card shows them to users, so write PR titles for them.
+version (e.g. `git tag v1.0.1 && git push origin v1.0.1`). It attaches `whatsapp-web-enhanced.zip` (the
+asset the update card installs, `ZIP_NAME` in `src/shared/updates.ts`), its signature
+`whatsapp-web-enhanced.zip.sig`, and the Firefox `.xpi` with `updates.json`.
+
+Release notes come from the Conventional Commit subjects since the previous tag
+(`scripts/release-notes.mjs`), as in Glassgram: `feat` goes under **New**, `fix` under **Fixes**, `perf`
+under **Improvements**, and `!` or `BREAKING CHANGE:` under **Breaking changes**. Other types are left
+out. The extension shows these notes to users in its update cards, so write subjects for them. Preview
+with `git tag vX.Y.Z && node scripts/release-notes.mjs vX.Y.Z`. For a release that needs more than
+commit subjects, write `release-notes/vX.Y.Z.md` (same headings and `- **Area:** text` lines) before
+tagging: it replaces the generated list, and the Full Changelog link is still added.
+
+The background (`src/background/index.ts`) checks GitHub twice a day, shows **NEW** on the icon while an
+update waits, and after an update shows **What's new** on the settings page. **Update now**
+(`src/options/self-update.ts`) installs the release ZIP only if GitHub lists a `sha256:` digest for it,
+it carries a valid Ed25519 signature from the key in `src/shared/signing-key.ts`, its `manifest.json` sits
+at the root, and that manifest's name and version match the release and ask for no new access. Keep the
+workflow's `cd dist && zip -r` layout. Each update removes the old build's leftover files under `assets/`
+and nothing else. CI signs the ZIP with the `RELEASE_SIGNING_KEY` repo secret (`scripts/sign.mjs`).
+`node scripts/signing-key.mjs | gh secret set RELEASE_SIGNING_KEY` makes a new key pair; builds that
+ship the new public key then refuse releases signed with the old one.
 
 ## Firefox
 

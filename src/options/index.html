@@ -44,29 +44,71 @@
           <p class="content__sub">Changes apply right away to open WhatsApp Web tabs, no reload needed. Pick a group, or search above.</p>
         </header>
 
-        <section id="update" class="update-card glass" aria-labelledby="update-title" hidden>
+        <section id="whats-new" class="update-card glass" aria-labelledby="whats-new-title" hidden>
+          <header class="update-card__head">
+            <span class="update-card__icon update-card__icon--ok" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+            </span>
+            <div class="update-card__text">
+              <h2 id="whats-new-title"></h2>
+              <p id="whats-new-sub" class="update-card__sub"></p>
+            </div>
+            <button id="whats-new-close" class="pill-btn pill-btn--quiet update-card__close" type="button">Dismiss</button>
+          </header>
+          <div id="whats-new-notes" class="update-card__notes"></div>
+        </section>
+
+        <section id="update" class="update-card glass" aria-labelledby="update-card-title" hidden>
           <header class="update-card__head">
             <span class="update-card__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
             </span>
             <div class="update-card__text">
-              <h2 id="update-title"></h2>
-              <p id="update-sub" class="update-card__sub"></p>
+              <h2 id="update-card-title"></h2>
+              <p id="update-card-sub" class="update-card__sub"></p>
             </div>
           </header>
-          <div id="update-notes" class="update-card__notes"></div>
-          <ol class="update-card__steps">
-            <li>
-              <span>Download the new version.</span>
-              <span class="update-card__btns"><a id="update-download" class="pill-btn pill-btn--accent" target="_blank" rel="noopener noreferrer">Download ZIP</a></span>
-            </li>
-            <li><span>Unzip it into your extension folder and replace the old files when asked.</span></li>
-            <li>
-              <span>Reload the extension to start the new version.</span>
-              <span class="update-card__btns"><button id="update-reload" class="pill-btn" type="button">Reload extension</button></span>
-            </li>
-          </ol>
-          <p class="update-card__hint">Built from source? Get the new code, run <code>npm run build</code>, then reload.</p>
+          <div id="update-card-notes" class="update-card__notes"></div>
+          <div id="update-oneclick" class="update-card__oneclick">
+            <span class="update-card__btns">
+              <button id="update-install" class="pill-btn pill-btn--accent" type="button">Update now</button>
+              <button id="update-forget" class="pill-btn pill-btn--quiet" type="button" hidden>Use another folder</button>
+            </span>
+            <p id="update-install-note" class="update-card__hint" aria-live="polite"></p>
+            <div id="update-folder" class="update-card__folder" hidden>
+              <p><strong>First, show WhatsApp Web Enhanced its folder.</strong> Browsers don't tell extensions where they live, so you point to it once and it remembers.</p>
+              <p>Pick the folder you chose with <strong>Load unpacked</strong> when you installed WhatsApp Web Enhanced, the one with <code>manifest.json</code> in it. Picking the folder around it, like Downloads, works too. Any other folder is refused, so nothing else gets touched.</p>
+              <span class="update-card__btns">
+                <button id="update-pick" class="pill-btn pill-btn--accent" type="button">Choose folder</button>
+                <button id="update-where" class="pill-btn" type="button">Show me where it is</button>
+              </span>
+              <p class="update-card__hint">"Show me where it is" opens WhatsApp Web Enhanced in your browser's extension list. The path is next to <strong>Source</strong> or <strong>Loaded from</strong>.</p>
+            </div>
+          </div>
+          <div id="update-firefox" class="update-card__oneclick" hidden>
+            <span class="update-card__btns">
+              <button id="update-xpi" class="pill-btn pill-btn--accent" type="button">Update now</button>
+            </span>
+            <p class="update-card__hint">Firefox asks you to confirm the install. It also updates WhatsApp Web Enhanced on its own within a day, or right away from <strong>about:addons</strong> &rsaquo; gear menu &rsaquo; <strong>Check for Updates</strong>.</p>
+          </div>
+          <details id="update-manual" class="update-card__manual">
+            <summary>Update by hand instead</summary>
+            <ol class="update-card__steps">
+              <li>
+                <span>Download the new version.</span>
+                <span class="update-card__btns">
+                  <button id="update-download" class="pill-btn" type="button">Download ZIP</button>
+                  <button id="update-show" class="pill-btn" type="button" hidden>Show in folder</button>
+                </span>
+              </li>
+              <li><span>Unzip it into your extension folder and replace the old files when asked.</span></li>
+              <li>
+                <span>Reload the extension to start the new version.</span>
+                <span class="update-card__btns"><button id="update-reload" class="pill-btn" type="button">Reload extension</button></span>
+              </li>
+            </ol>
+            <p class="update-card__hint">Built from source? Run <code>git pull</code> and <code>npm run build</code> instead, then reload.</p>
+          </details>
           <div class="update-card__foot">
             <button id="update-skip" class="pill-btn pill-btn--quiet" type="button">Skip this version</button>
           </div>

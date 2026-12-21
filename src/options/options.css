@@ -238,6 +238,11 @@ label.side-row__label { cursor: pointer; }
 .update-card__btns .pill-btn { flex: none; }
 .update-card__hint { margin: 0; color: var(--ink-3); font-size: 12.5px; }
 .update-card__hint code { padding: 0 4px; border-radius: 5px; background: var(--fill); font: 12px ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace; }
+.update-card__oneclick { display: flex; flex-direction: column; gap: 8px; }
+.update-card__oneclick .update-card__hint.is-error { color: var(--risk); }
+.update-card__folder { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--fill); font-size: 13.5px; line-height: 1.45; }
+.update-card__folder p { margin: 0; }
+.update-card__folder code { padding: 0 4px; border-radius: 5px; background: var(--fill); font: 12.5px ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace; }
 .update-card__manual { display: flex; flex-direction: column; gap: 10px; }
 .update-card__manual > summary { width: fit-content; color: var(--ink-2); font-size: 13px; cursor: pointer; }
 .update-card__manual > summary:hover { color: var(--ink); }
@@ -287,7 +292,7 @@ label.side-row__label { cursor: pointer; }
 .row__status[data-health='on'] .dot { background: var(--ok); }
 .row__status[data-health='missing'], .row__status[data-health='error'] { color: var(--risk); }
 .row__status[data-health='missing'] .dot, .row__status[data-health='error'] .dot { background: var(--risk); }
-.update-card__notes { max-height: 320px; overflow-y: auto; padding: 12px 14px; border-radius: 16px; background: var(--fill); color: var(--ink-2); font-size: 13.5px; white-space: pre-wrap; }
+.update-card__notes .notes { max-height: 320px; overflow-y: auto; padding: 12px 14px; border-radius: 16px; background: var(--fill); font-size: 13.5px; }
 
 /* ---------------- empty + dialog ---------------- */
 .empty { margin: 0; padding: 28px; border-radius: var(--r-panel); text-align: center; color: var(--ink-2); }
