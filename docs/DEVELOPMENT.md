@@ -10,6 +10,22 @@ npm test          # unit tests
 npm run icons     # redraw public/icons/*.png
 ```
 
+## Branches and releases
+
+As in Glassgram, work lands on `dev` and `main` only gets releases:
+
+1. Branch off `dev` (`feat/…`, `fix/…`) and open a PR into `dev`. Its title is a Conventional Commit
+   (`feat(scope): …`, `fix: …`), since the release notes come from it. Merge it with a merge commit
+   once CI passes. Dependabot's version updates also target `dev`.
+2. To release, on `dev`: write `release-notes/vX.Y.Z.md` if the commit subjects aren't enough, then bump
+   `package.json` with `npm version X.Y.Z --no-git-tag-version` and commit it as `chore(release): vX.Y.Z`.
+3. Open a PR from `dev` into `main` titled `vX.Y.Z`, with the release notes as its description. Merge it
+   with a merge commit once CI passes.
+4. Tag the merge commit on `main` and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`. That
+   starts the release workflow below.
+
+Security updates from Dependabot target `main`; merge `main` back into `dev` after one lands.
+
 Releases are built by `.github/workflows/release.yml` when you push a tag matching the `package.json`
 version (e.g. `git tag v1.0.1 && git push origin v1.0.1`). It attaches `whatsapp-web-enhanced.zip` (the
 asset the update card installs, `ZIP_NAME` in `src/shared/updates.ts`), its signature
