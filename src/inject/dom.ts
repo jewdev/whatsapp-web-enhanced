@@ -123,12 +123,3 @@ export function popover(anchor: HTMLElement, content: HTMLElement): () => void {
   return close;
 }
 export const POP_ITEM = 'display:block;width:100%;padding:9px 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer';
-
-/** The big photo or video of WhatsApp's media or status viewer: a decrypted blob: URL, outside the chat. */
-export function viewerMedia(): HTMLImageElement | HTMLVideoElement | null {
-  return (
-    [...document.querySelectorAll<HTMLImageElement | HTMLVideoElement>('video, img')].find(
-      (el) => (el.currentSrc || el.src || '').startsWith('blob:') && !el.closest('#main, #pane-side, #side') && el.getBoundingClientRect().height > innerHeight * 0.4,
-    ) ?? null
-  );
-}

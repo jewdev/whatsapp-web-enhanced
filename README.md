@@ -87,7 +87,6 @@ Every feature has a switch in the popup and on the settings page, and shows whet
 | **Saved for good**: deleted, edited and view-once messages are copied into the extension's storage, photos, videos and voice messages included, kept through logouts and relinks until you clear them. Browse, search and export them from **Saved messages** | On |
 | **Sender device**: an iPhone, Android or computer icon beside each message | On |
 | **Exact time**: date and time to the second on each message; hover your own message for delivered and read times | On |
-| **Save statuses**: a Save button on photos and videos in the status viewer | On |
 
 ### 🗂️ Chats
 

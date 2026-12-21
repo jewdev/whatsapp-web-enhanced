@@ -6,8 +6,8 @@ import { caption, browserWindow, cursor, extFrame, driveSwitch, typeInto, scroll
 import { popupFrame } from './tools.js';
 
 // Every feature reports Working, as on a WhatsApp Web tab where the modules all loaded.
-const KEYS = ['keepDeleted', 'keepEdited', 'keepViewOnce', 'senderDevice', 'exactTime', 'saveStatus', 'onlineAlerts', 'mentionAll', 'pinMore', 'exportChat', 'privacyBlur', 'hiddenReadTicks', 'noReadReceipts', 'noStatusSeen', 'hideTyping', 'hideOnline', 'unlimitedForward', 'revokeAnytime'];
-const ON = ['keepDeleted', 'keepEdited', 'keepViewOnce', 'senderDevice', 'exactTime', 'saveStatus', 'onlineAlerts', 'mentionAll', 'exportChat', 'privacyBlur'];
+const KEYS = ['keepDeleted', 'keepEdited', 'keepViewOnce', 'senderDevice', 'exactTime', 'onlineAlerts', 'mentionAll', 'pinMore', 'exportChat', 'privacyBlur', 'hiddenReadTicks', 'noReadReceipts', 'noStatusSeen', 'hideTyping', 'hideOnline', 'unlimitedForward', 'revokeAnytime'];
+const ON = ['keepDeleted', 'keepEdited', 'keepViewOnce', 'senderDevice', 'exactTime', 'onlineAlerts', 'mentionAll', 'exportChat', 'privacyBlur'];
 const settings = Object.fromEntries(KEYS.map((k) => [k, ON.includes(k)]));
 const health = Object.fromEntries(KEYS.map((k) => [k, ON.includes(k) ? 'on' : 'off']));
 
