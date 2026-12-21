@@ -1,9 +1,11 @@
-# Weekly dependency updates, grouped into one PR per ecosystem.
+# Weekly dependency updates, grouped into one PR per ecosystem. Version updates go to dev so they ship
+# with the next release. Security updates always target the default branch (main); merge main back into
+# dev after one lands.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
-    target-branch: main
+    target-branch: dev
     schedule:
       interval: weekly
     commit-message:
@@ -16,7 +18,7 @@ updates:
   # Actions stay pinned to a commit SHA; Dependabot updates the SHA and its version comment.
   - package-ecosystem: github-actions
     directory: /
-    target-branch: main
+    target-branch: dev
     schedule:
       interval: weekly
     commit-message:
