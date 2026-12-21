@@ -4,6 +4,7 @@
 import { FILE_PREFIX, fromBase64, MAX_FILE, mergeSaved, SAVED_PREFIX, toBase64, type Saved, type StoredFile } from '../shared/saved';
 import { quickReplies } from '../shared/logic';
 import { DEFAULTS, HANDSHAKE, mergeSettings, RETRY, type FeatureKey, type FromPage, type ToPage } from '../shared/settings';
+import { mergeUi } from '../shared/theme';
 
 const SAVE_DELAY = 500;
 let port: MessagePort | undefined;
@@ -84,9 +85,15 @@ window.addEventListener(
 
 setTimeout(() => port || window.postMessage({ type: RETRY }, location.origin), 1000);
 
+// The glass picked in settings (Frosted, Liquid or Clear) for the panels drawn on the page: the page
+// shares this DOM, so an attribute on <html> is enough (dom.ts styles from it).
+const setGlass = (ui: unknown) => (document.documentElement.dataset.wweGlass = mergeUi(ui).glass);
+void chrome.storage.sync.get('ui').then((r) => setGlass(r.ui));
+
 // Other tabs, and the saved-messages page (clear), change storage too.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'sync' && changes.settings) void pushSettings();
+  if (area === 'sync' && changes.ui) setGlass(changes.ui.newValue);
   if (area !== 'local') return;
   const entries: Saved[] = [];
   const removed: string[] = [];

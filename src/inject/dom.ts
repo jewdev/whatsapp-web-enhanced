@@ -104,6 +104,8 @@ export const isDark = () => document.body.classList.contains('dark') || matchMed
 /**
  * The extension's glass (Glassgram's Frosted, src/shared/glass.css) for panels drawn inside WhatsApp:
  * see-through, blurred, with a bright rim. Colors come as --g-* variables for the panel's contents.
+ * Liquid and Clear follow the glass picked in settings (data-wwe-glass, set by the content script), with
+ * Glassgram's values for panels (--glass-strong): clearer, less blur, brighter rims.
  */
 const GLASS_CSS = `.wwe-glass{--g-bg:rgb(255 255 255/.66);--g-fill:rgb(118 118 128/.14);--g-hover:rgb(118 118 128/.22);--g-line:rgb(15 20 36/.09);--g-ink:#0f1424;--g-muted:#5f667d;--g-accent:#4b48e0;--g-accent-ink:#fff;--g-bad:#c4362a;--g-rim:rgb(255 255 255/.9);--g-rim-low:rgb(255 255 255/.25);background:var(--g-bg);color:var(--g-ink);-webkit-backdrop-filter:blur(24px) saturate(175%);backdrop-filter:blur(24px) saturate(175%);box-shadow:inset 0 1px 0 var(--g-rim-low),0 24px 48px -28px rgb(40 48 100/.45),0 2px 6px -2px rgb(40 48 100/.14);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI Variable Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;box-sizing:border-box}
 .wwe-glass.wwe-dark{--g-bg:rgb(30 33 46/.72);--g-fill:rgb(255 255 255/.1);--g-hover:rgb(255 255 255/.14);--g-line:rgb(255 255 255/.08);--g-ink:#f2f4fa;--g-muted:#a3a9ba;--g-accent:#7b7bff;--g-accent-ink:#0b0d18;--g-bad:#ff8a7a;--g-rim:rgb(255 255 255/.32);--g-rim-low:rgb(255 255 255/.06);-webkit-backdrop-filter:blur(24px) saturate(120%);backdrop-filter:blur(24px) saturate(120%);box-shadow:inset 0 1px 0 var(--g-rim-low),0 30px 60px -30px rgb(0 0 0/.75),0 2px 8px -2px rgb(0 0 0/.35)}
@@ -116,7 +118,11 @@ const GLASS_CSS = `.wwe-glass{--g-bg:rgb(255 255 255/.66);--g-fill:rgb(118 118 1
 .wwe-g-btn.wwe-g-accent{background:var(--g-accent);color:var(--g-accent-ink)}
 .wwe-glass input,.wwe-glass textarea,.wwe-glass select{font:inherit;padding:6px 10px;border:1px solid var(--g-line);border-radius:10px;background:var(--g-fill);color:inherit;outline:none}
 .wwe-glass input:focus,.wwe-glass textarea:focus,.wwe-glass select:focus{border-color:var(--g-accent)}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.wwe-glass{--g-bg:rgb(255 255 255/.97);-webkit-backdrop-filter:none;backdrop-filter:none}.wwe-glass.wwe-dark{--g-bg:rgb(30 33 46/.97)}}`;
+[data-wwe-glass=liquid] .wwe-glass{--g-bg:rgb(255 255 255/.56);--g-rim:rgb(255 255 255/.98);--g-rim-low:rgb(255 255 255/.42);-webkit-backdrop-filter:blur(4px) saturate(160%);backdrop-filter:blur(4px) saturate(160%)}
+[data-wwe-glass=liquid] .wwe-glass.wwe-dark{--g-bg:rgb(36 40 56/.62);--g-rim:rgb(255 255 255/.5);--g-rim-low:rgb(255 255 255/.12)}
+[data-wwe-glass=clear] .wwe-glass{--g-bg:rgb(255 255 255/.46);--g-rim:rgb(255 255 255/.95);--g-rim-low:rgb(255 255 255/.36);-webkit-backdrop-filter:none;backdrop-filter:none}
+[data-wwe-glass=clear] .wwe-glass.wwe-dark{--g-bg:rgb(44 48 66/.5);--g-rim:rgb(255 255 255/.42);--g-rim-low:rgb(255 255 255/.1)}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.wwe-glass,[data-wwe-glass] .wwe-glass{--g-bg:rgb(255 255 255/.97);-webkit-backdrop-filter:none;backdrop-filter:none}.wwe-glass.wwe-dark,[data-wwe-glass] .wwe-glass.wwe-dark{--g-bg:rgb(30 33 46/.97)}}`;
 
 /** Class names for a glass panel, light or dark like WhatsApp; puts the glass style on the page once. */
 export function glass(cls = '') {
