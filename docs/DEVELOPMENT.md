@@ -19,17 +19,22 @@ GitHub's generated notes; the update card shows them to users, so write PR title
 
 `npm run build:firefox` builds the Firefox version into `dist-firefox/`, with the same code. The
 manifest gets `browser_specific_settings.gecko`: the add-on id (`whatsapp-web-enhanced@jewdev`, fixed
-once it's on addons.mozilla.org), Firefox 140 or later, and `data_collection_permissions: none`, which
-addons.mozilla.org requires of new add-ons. Firefox updates add-ons from addons.mozilla.org, so the
-settings page hides the GitHub update check there.
+once Mozilla has signed it), Firefox 140 or later, `data_collection_permissions: none` (Mozilla requires
+it of new add-ons), and an `update_url` that points at the latest release's `updates.json`.
 
-To try it, open `about:debugging#/runtime/this-firefox`, press **Load Temporary Add-on** and pick
-`dist-firefox/manifest.json`. `npx web-ext lint` in `dist-firefox/` runs the addons.mozilla.org checks.
+The add-on isn't listed on addons.mozilla.org. Release Firefox only installs add-ons Mozilla has signed,
+so the release workflow sends the build to Mozilla's **unlisted** channel: it gets signed, usually within
+minutes, and is listed nowhere. The release then carries `whatsapp-web-enhanced-firefox.xpi` and
+`updates.json`, and Firefox updates itself from them. The settings page hides the GitHub update check on
+Firefox for that reason.
 
-A release also attaches `whatsapp-web-enhanced-firefox.zip` and `whatsapp-web-enhanced-source.zip`.
-Upload the first at addons.mozilla.org. The build is bundled and minified, so reviewers ask for the
-second, the source, with these build steps: Node.js 22, `npm ci`, `npm run build:firefox`; the output is
-`dist-firefox/`.
+Signing needs two repository secrets, `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`: an API key from
+addons.mozilla.org (**Tools → Manage API Keys** in the developer hub). The build is bundled and minified,
+so the workflow also uploads the source for Mozilla's reviewers to rebuild it from: Node.js 22, `npm ci`,
+`npm run build:firefox`, output in `dist-firefox/`. Mozilla won't sign the same version twice.
+
+To try a build, open `about:debugging#/runtime/this-firefox`, press **Load Temporary Add-on** and pick
+`dist-firefox/manifest.json`. `npx web-ext lint --self-hosted` in `dist-firefox/` runs Mozilla's checks.
 
 ## How it works
 

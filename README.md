@@ -37,8 +37,12 @@ https://github.com/user-attachments/assets/56b25d0e-bee5-4b8a-bdb0-b2e4e5e9c379
 
 ## Install
 
-The extension isn't in a web store, so you load it by hand. It takes about a minute and needs Chrome,
-Edge or Brave version 111 or later.
+The extension isn't in a web store. Install it from the [latest release](../../releases/latest).
+
+**Firefox** 140 or later: click **whatsapp-web-enhanced-firefox.xpi** in the release and allow the
+install. Mozilla signs it, and Firefox keeps it up to date.
+
+**Chrome, Edge or Brave** 111 or later: you load it by hand, which takes about a minute.
 
 1. Download **whatsapp-web-enhanced.zip** from the [latest release](../../releases/latest) and unzip it.
    On Windows, right-click it and pick **Extract All**.

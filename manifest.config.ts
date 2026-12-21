@@ -1,5 +1,6 @@
 import { defineManifest } from '@crxjs/vite-plugin';
 import pkg from './package.json' with { type: 'json' };
+import { REPO } from './src/shared/updates';
 
 const WA = ['https://web.whatsapp.com/*'];
 
@@ -21,7 +22,15 @@ export default defineManifest(({ mode }) => ({
     ? {
         // The id is permanent once on addons.mozilla.org. 140: first Firefox with the built-in data
         // consent that `data_collection_permissions` needs (and past 128, the first with MAIN world scripts).
-        browser_specific_settings: { gecko: { id: 'whatsapp-web-enhanced@jewdev', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } } },
+        // Signed by Mozilla but not listed, so updates come from the latest release's updates.json.
+        browser_specific_settings: {
+          gecko: {
+            id: 'whatsapp-web-enhanced@jewdev',
+            strict_min_version: '140.0',
+            update_url: `https://github.com/${REPO}/releases/latest/download/updates.json`,
+            data_collection_permissions: { required: ['none'] },
+          },
+        },
       }
     : {
         // 111: first Chrome with `world: 'MAIN'` content scripts in the manifest.
