@@ -83,8 +83,11 @@ export function headerButton(cls: string, svg: string): HTMLButtonElement {
   btn.innerHTML = svg;
   return btn;
 }
-export const HEAD_BTN_CSS = `.wwe-head-btn{width:40px;height:40px;border:0;border-radius:50%;background:none;color:inherit;opacity:.75;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.wwe-head-btn:hover{background:rgba(127,127,127,.15)}`;
+// Matches WhatsApp's own header buttons: full color, 24px icons (checked live, Dec 2026).
+export const HEAD_BTN_CSS = `.wwe-head-btn{width:40px;height:40px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.wwe-head-btn:hover{background:rgba(127,127,127,.15)}
+.wwe-head-btn svg{width:24px;height:24px}
+.wwe-head-btn svg[stroke]{stroke-width:2}`;
 
 
 /** Add a <style> to the page, return the undo. */
