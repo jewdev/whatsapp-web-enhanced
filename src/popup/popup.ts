@@ -5,8 +5,8 @@ import { featureIcon } from '../shared/icons';
 import { followGlass } from '../shared/lens';
 import { SAVED_PREFIX, storedKeys } from '../shared/saved';
 import { FEATURES, HEALTH_TEXT, mergeSettings, type FeatureInfo, type HealthReport, type Settings } from '../shared/settings';
-import { initTheme, saveUi, THEME_LABEL, THEME_ORDER, themeIcon, type ThemeChoice } from '../shared/theme';
-import { availableUpdate, type UpdateState } from '../shared/updates';
+import { initTheme, mergeUi, saveUi, THEME_LABEL, THEME_ORDER, themeIcon, type ThemeChoice } from '../shared/theme';
+import { availableUpdate, CHECK_EVERY_MS, fetchReleases, type UpdateState } from '../shared/updates';
 
 const $ = (id: string) => document.getElementById(id)!;
 const VERSION = chrome.runtime.getManifest().version;
@@ -84,10 +84,17 @@ function renderUpdate(state: UpdateState) {
 initTheme((ui) => renderThemeButton(ui.theme));
 followGlass();
 
-const [{ settings: stored }, local] = await Promise.all([chrome.storage.sync.get('settings'), chrome.storage.local.get(['health', 'updates'])]);
+const [{ settings: stored, ui }, local] = await Promise.all([chrome.storage.sync.get(['settings', 'ui']), chrome.storage.local.get(['health', 'updates'])]);
 settings = mergeSettings(stored);
 render((local.health as HealthReport) ?? {});
-renderUpdate((local.updates as UpdateState | undefined) ?? { releases: [] });
+const known = (local.updates as UpdateState | undefined) ?? { releases: [] };
+renderUpdate(known);
+// Check here too, on the settings page's schedule, so people who never open settings still hear of
+// updates. The banner follows through onChanged. Failures stay quiet: the settings page reports them.
+// Firefox updates the add-on itself (update_url in the manifest), so it skips this.
+if (location.protocol !== 'moz-extension:' && mergeUi(ui).updates && !(known.checkedAt && Date.now() - known.checkedAt < CHECK_EVERY_MS)) {
+  fetchReleases().then((releases) => chrome.storage.local.set({ updates: { ...known, releases, checkedAt: Date.now(), error: undefined } }), () => {});
+}
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
