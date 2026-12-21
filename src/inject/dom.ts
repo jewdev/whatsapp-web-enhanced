@@ -98,13 +98,35 @@ export function addStyle(css: string): Undo {
 
 export const isDark = () => document.body.classList.contains('dark') || matchMedia('(prefers-color-scheme: dark)').matches;
 
+/**
+ * The extension's glass (Glassgram's Frosted, src/shared/glass.css) for panels drawn inside WhatsApp:
+ * see-through, blurred, with a bright rim. Colors come as --g-* variables for the panel's contents.
+ */
+const GLASS_CSS = `.wwe-glass{--g-bg:rgb(255 255 255/.66);--g-fill:rgb(118 118 128/.14);--g-hover:rgb(118 118 128/.22);--g-line:rgb(15 20 36/.09);--g-ink:#0f1424;--g-muted:#5f667d;--g-accent:#4b48e0;--g-accent-ink:#fff;--g-bad:#c4362a;--g-rim:rgb(255 255 255/.9);--g-rim-low:rgb(255 255 255/.25);background:var(--g-bg);color:var(--g-ink);-webkit-backdrop-filter:blur(24px) saturate(175%);backdrop-filter:blur(24px) saturate(175%);box-shadow:inset 0 1px 0 var(--g-rim-low),0 24px 48px -28px rgb(40 48 100/.45),0 2px 6px -2px rgb(40 48 100/.14);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI Variable Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;box-sizing:border-box}
+.wwe-glass.wwe-dark{--g-bg:rgb(30 33 46/.72);--g-fill:rgb(255 255 255/.1);--g-hover:rgb(255 255 255/.14);--g-line:rgb(255 255 255/.08);--g-ink:#f2f4fa;--g-muted:#a3a9ba;--g-accent:#7b7bff;--g-accent-ink:#0b0d18;--g-bad:#ff8a7a;--g-rim:rgb(255 255 255/.32);--g-rim-low:rgb(255 255 255/.06);-webkit-backdrop-filter:blur(24px) saturate(120%);backdrop-filter:blur(24px) saturate(120%);box-shadow:inset 0 1px 0 var(--g-rim-low),0 30px 60px -30px rgb(0 0 0/.75),0 2px 8px -2px rgb(0 0 0/.35)}
+.wwe-glass::before{content:'';position:absolute;inset:0;padding:1px;border-radius:inherit;background:linear-gradient(155deg,var(--g-rim) 0%,var(--g-rim-low) 28%,transparent 55%,var(--g-rim-low) 85%,var(--g-rim) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.wwe-glass ::selection{background:color-mix(in srgb,var(--g-accent) 22%,transparent)}
+.wwe-g-item{display:block;width:100%;padding:9px 12px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.wwe-g-item:hover,.wwe-g-item[aria-selected=true]{background:var(--g-fill)}
+.wwe-g-btn{padding:6px 14px;border:0;border-radius:999px;background:var(--g-fill);color:inherit;font-weight:600;font-size:13px;line-height:1.4;font-family:inherit;cursor:pointer}
+.wwe-g-btn:hover{background:var(--g-hover)}
+.wwe-g-btn.wwe-g-accent{background:var(--g-accent);color:var(--g-accent-ink)}
+.wwe-glass input,.wwe-glass textarea,.wwe-glass select{font:inherit;padding:6px 10px;border:1px solid var(--g-line);border-radius:10px;background:var(--g-fill);color:inherit;outline:none}
+.wwe-glass input:focus,.wwe-glass textarea:focus,.wwe-glass select:focus{border-color:var(--g-accent)}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.wwe-glass{--g-bg:rgb(255 255 255/.97);-webkit-backdrop-filter:none;backdrop-filter:none}.wwe-glass.wwe-dark{--g-bg:rgb(30 33 46/.97)}}`;
+
+/** Class names for a glass panel, light or dark like WhatsApp; puts the glass style on the page once. */
+export function glass(cls = '') {
+  if (!document.getElementById('wwe-glass')) document.head.append(Object.assign(document.createElement('style'), { id: 'wwe-glass', textContent: GLASS_CSS }));
+  return `${cls} wwe-glass${isDark() ? ' wwe-dark' : ''}`.trim();
+}
+
 /** A small menu or panel under `anchor`; closes on Escape or a click outside. Returns the close function. */
 export function popover(anchor: HTMLElement, content: HTMLElement): () => void {
   document.querySelector('.wwe-pop')?.dispatchEvent(new Event('wwe-close'));
-  const dark = isDark();
   const pop = document.createElement('div');
-  pop.className = 'wwe-pop';
-  pop.style.cssText = `position:fixed;z-index:10000;min-width:220px;padding:6px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font:14px system-ui,sans-serif;background:${dark ? '#233138' : '#fff'};color:${dark ? '#e9edef' : '#111b21'}`;
+  pop.className = glass('wwe-pop');
+  pop.style.cssText = 'position:fixed;z-index:10000;min-width:220px;padding:6px;border-radius:16px;font-size:14px';
   pop.append(content);
   document.body.append(pop);
   const r = anchor.getBoundingClientRect();
@@ -122,7 +144,8 @@ export function popover(anchor: HTMLElement, content: HTMLElement): () => void {
   pop.addEventListener('wwe-close', close);
   return close;
 }
-export const POP_ITEM = 'display:block;width:100%;padding:9px 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer';
+/** Class for a row of a popover menu. */
+export const POP_ITEM = 'wwe-g-item';
 
 /** The big photo or video of WhatsApp's media or status viewer: a decrypted blob: URL, outside the chat. */
 export function viewerMedia(): HTMLImageElement | HTMLVideoElement | null {

@@ -1,34 +1,23 @@
-:root {
-  --bg: light-dark(#f4f7f6, #0f1714);
-  --card: light-dark(#fff, rgb(255 255 255 / 0.06));
-  --line: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
-  --text: light-dark(#14201b, #e8efec);
-  --muted: light-dark(#5b6b65, #9aaba4);
-  --accent: #0f9b8e;
-  --bad: light-dark(#c62828, #ef5350);
-  color-scheme: light dark;
-}
-:root[data-theme='light'] { color-scheme: light; }
-:root[data-theme='dark'] { color-scheme: dark; }
-* { box-sizing: border-box; }
-body { margin: 0; padding: 24px; font: 14px/1.45 system-ui, sans-serif; color: var(--text); background: var(--bg); }
-.head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 860px; margin: 0 auto 20px; }
-.head h1 { font-size: 20px; margin: 0; }
-.sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-.actions { margin-left: auto; display: flex; gap: 8px; }
-input, select, button { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
-button { cursor: pointer; font-weight: 600; }
-button:hover, input:focus, select:focus { border-color: var(--accent); outline: none; }
-.danger { color: var(--bad); }
-main { max-width: 860px; margin: 0 auto; display: grid; gap: 18px; }
-.sv-chat h2 { font-size: 14px; margin: 0 0 8px; color: var(--muted); }
-.sv-msg { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; }
-.sv-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-.sv-tag { padding: 0 6px; border-radius: 6px; background: var(--line); }
-.sv-deleted { color: var(--bad); }
+/* Saved messages page, on the shared glass (../shared/glass.css). */
+body { padding: 28px 24px 48px; font-size: 14px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 860px; margin: 0 auto 22px; }
+.head h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+.sub { margin: 2px 0 0; color: var(--ink-3); font-size: 13px; }
+.actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.actions .pill-btn { flex: none; }
+input, select { height: 34px; padding: 0 14px; border: 0; border-radius: 999px; color: var(--ink); outline: none; }
+input::placeholder { color: var(--ink-3); }
+main { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+.sv-chat h2 { font-size: 13px; font-weight: 650; margin: 0 0 8px 6px; color: var(--ink-2); }
+.sv-msg { position: relative; background: var(--glass-sheen), var(--glass); backdrop-filter: var(--glass-blur) saturate(var(--glass-sat)); box-shadow: inset 0 1px 0 var(--glass-rim-low), var(--glass-shadow); border-radius: var(--r-row); padding: 12px 16px; margin-bottom: 10px; }
+.sv-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--ink-3); margin-bottom: 4px; }
+.sv-tag { padding: 0 8px; border-radius: 999px; background: var(--fill); color: var(--ink-2); }
+.sv-deleted { color: var(--risk); }
 .sv-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-.sv-media { display: block; max-width: min(100%, 360px); max-height: 360px; border-radius: 8px; margin: 6px 0; }
+.sv-media { display: block; max-width: min(100%, 360px); max-height: 360px; border-radius: 12px; margin: 6px 0; }
 audio.sv-media { width: 320px; }
 .sv-link { font-size: 12px; color: var(--accent); }
-.sv-edits { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
-.empty { text-align: center; color: var(--muted); }
+.sv-open { margin-top: 6px; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.sv-edits { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; }
+.empty { max-width: 520px; margin: 40px auto; padding: 18px 22px; border-radius: var(--r-panel); text-align: center; color: var(--ink-2); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .sv-msg { background: var(--glass-strong); backdrop-filter: none; } }

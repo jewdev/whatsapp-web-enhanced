@@ -4,28 +4,35 @@
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light dark" />
     <title>Saved messages · WhatsApp-Web-Enhanced</title>
+    <meta name="darkreader-lock" />
+    <link rel="stylesheet" href="../shared/glass.css" />
     <link rel="stylesheet" href="./saved.css" />
   </head>
   <body>
+    <div class="field" aria-hidden="true">
+      <span class="field__pool field__pool--a"></span>
+      <span class="field__pool field__pool--b"></span>
+      <span class="field__pool field__pool--c"></span>
+    </div>
     <header class="head">
-      <img src="/icons/48.png" width="32" height="32" alt="" />
+      <img class="brand__mark" src="/icons/48.png" width="32" height="32" alt="" aria-hidden="true" />
       <div>
         <h1>Saved messages</h1>
         <p class="sub">Deleted, edited and view-once messages, kept in this browser until you clear them.</p>
       </div>
       <div class="actions">
-        <input id="q" type="search" placeholder="Search" aria-label="Search saved messages" />
-        <select id="show" aria-label="Show">
+        <input id="q" class="glass" type="search" placeholder="Search" aria-label="Search saved messages" />
+        <select id="show" class="glass" aria-label="Show">
           <option value="all">All</option>
           <option value="deleted">Deleted</option>
           <option value="edited">Edited</option>
           <option value="viewOnce">View once</option>
         </select>
-        <button id="export" type="button">Export</button>
-        <button id="clear" type="button" class="danger">Clear all</button>
+        <button id="export" type="button" class="pill-btn">Export</button>
+        <button id="clear" type="button" class="pill-btn pill-btn--danger">Clear all</button>
       </div>
     </header>
-    <p id="empty" class="empty" hidden>Nothing saved yet. Deleted and edited messages show up here once WhatsApp Web sees them.</p>
+    <p id="empty" class="empty glass" hidden>Nothing saved yet. Deleted and edited messages show up here once WhatsApp Web sees them.</p>
     <main id="list"></main>
     <script type="module" src="./saved.ts"></script>
   </body>

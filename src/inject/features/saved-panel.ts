@@ -2,34 +2,32 @@
 
 import type { Saved } from '../../shared/saved';
 import { savedList, SHOW_LABELS, type Show } from '../../shared/saved-view';
-import { addStyle, HEAD_BTN_CSS, headerButton, inHeader, isDark, onDom } from '../dom';
+import { addStyle, glass, HEAD_BTN_CSS, headerButton, inHeader, onDom } from '../dom';
 import { allSaved, getFile, onSavedChange } from '../store';
 import { lookup, type Feature } from '../wa';
 
 /** The saved-messages panel, in WhatsApp's colors; cards come from shared/saved-view (`sv-` classes). */
-const PANEL_CSS = `.wwe-panel{--bg:#fff;--card:#f0f2f5;--line:rgba(0,0,0,.08);--text:#111b21;--muted:#667781;--bad:#d93025;position:fixed;z-index:9999;display:flex;flex-direction:column;background:var(--bg);color:var(--text);box-shadow:0 0 24px rgba(0,0,0,.25);font:14px/1.45 system-ui,sans-serif}
-.wwe-panel.wwe-dark{--bg:#111b21;--card:#202c33;--line:rgba(255,255,255,.1);--text:#e9edef;--muted:#8696a0;--bad:#f15c6d}
+const PANEL_CSS = `.wwe-panel{position:fixed;z-index:9999;display:flex;flex-direction:column;border-radius:0 20px 20px 0;font-size:14px;line-height:1.45}
 .wwe-panel header{display:flex;align-items:center;padding:16px;font-size:16px}
-.wwe-panel header b{flex:1;font-weight:600}
+.wwe-panel header b{flex:1;font-weight:650}
 .wwe-panel-x{border:0;background:none;color:inherit;font-size:16px;cursor:pointer;opacity:.7;padding:4px 8px;border-radius:50%}
-.wwe-panel-x:hover{background:var(--line)}
+.wwe-panel-x:hover{background:var(--g-fill);opacity:1}
 .wwe-panel-tools{display:flex;gap:8px;padding:0 16px 10px}
-.wwe-panel input,.wwe-panel select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;outline:none}
-.wwe-panel input{flex:1;min-width:0;width:auto}
-.wwe-panel select{flex:none;width:auto}
+.wwe-panel input{flex:1;min-width:0;width:auto;border-radius:999px;padding-inline:14px}
+.wwe-panel select{flex:none;width:auto;border-radius:999px}
 .wwe-panel-list{flex:1;overflow:auto;padding:0 16px 16px}
-.wwe-panel-empty{color:var(--muted);text-align:center;padding:24px 8px}
-.wwe-panel .sv-chat h2{font-size:13px;font-weight:600;margin:12px 0 6px;color:var(--muted)}
-.wwe-panel .sv-msg{background:var(--card);border-radius:10px;padding:8px 12px;margin-bottom:8px}
-.wwe-panel .sv-meta{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:4px}
-.wwe-panel .sv-tag{padding:0 6px;border-radius:6px;background:var(--line)}
-.wwe-panel .sv-deleted{color:var(--bad)}
+.wwe-panel-empty{color:var(--g-muted);text-align:center;padding:24px 8px}
+.wwe-panel .sv-chat h2{font-size:13px;font-weight:600;margin:12px 0 6px;color:var(--g-muted)}
+.wwe-panel .sv-msg{background:var(--g-fill);border:1px solid var(--g-line);border-radius:16px;padding:8px 12px;margin-bottom:8px}
+.wwe-panel .sv-meta{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--g-muted);margin-bottom:4px}
+.wwe-panel .sv-tag{padding:0 8px;border-radius:999px;background:var(--g-fill)}
+.wwe-panel .sv-deleted{color:var(--g-bad)}
 .wwe-panel .sv-text{white-space:pre-wrap;overflow-wrap:anywhere}
-.wwe-panel .sv-media{display:block;max-width:100%;max-height:260px;border-radius:8px;margin:6px 0}
+.wwe-panel .sv-media{display:block;max-width:100%;max-height:260px;border-radius:12px;margin:6px 0}
 .wwe-panel audio.sv-media{width:100%}
-.wwe-panel .sv-link{font-size:12px;color:#00a884}
-.wwe-panel .sv-edits{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
-.wwe-panel .sv-open{display:block;margin-top:6px;padding:4px 12px;border:0;border-radius:14px;background:#00a884;color:#111b21;font:600 12.5px system-ui,sans-serif;cursor:pointer}`;
+.wwe-panel .sv-link{font-size:12px;color:var(--g-accent)}
+.wwe-panel .sv-edits{margin:4px 0 0;padding-left:18px;color:var(--g-muted);font-size:13px}
+.wwe-panel .sv-open{display:block;margin-top:6px;padding:4px 12px;border:0;border-radius:999px;background:var(--g-accent);color:var(--g-accent-ink);font-weight:600;font-size:12.5px;line-height:1.4;font-family:inherit;cursor:pointer}`;
 
 
 export const SAVED_PANEL: Feature = {
@@ -58,7 +56,7 @@ export const SAVED_PANEL: Feature = {
 
       const show = () => {
         const panel = document.createElement('div');
-        panel.className = `wwe-panel${isDark() ? ' wwe-dark' : ''}`;
+        panel.className = glass('wwe-panel');
         panel.setAttribute('role', 'dialog');
         panel.ariaLabel = 'Saved messages';
         panel.innerHTML = `<header><b>Saved messages</b><button type="button" class="wwe-panel-x" aria-label="Close">✕</button></header>

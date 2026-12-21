@@ -3,7 +3,7 @@
 import { download } from '../../shared/dom';
 import { chatLine, exportName, mediaName, zip } from '../../shared/export';
 import { mentionGroups, phoneDigits, serializedIds } from '../../shared/logic';
-import { addStyle, HEAD_BTN_CSS, headerButton, inHeader, onDom, POP_ITEM, popover } from '../dom';
+import { addStyle, glass, HEAD_BTN_CSS, headerButton, inHeader, onDom, POP_ITEM, popover } from '../dom';
 import { hasMedia, mediaBytes } from '../media';
 import { getWatched, setWatched } from '../store';
 import { keyString, patch, snapshot, type Feature, type Mod } from '../wa';
@@ -94,7 +94,7 @@ export const CHAT_FEATURES: Feature[] = [
           const b = document.createElement('button');
           b.type = 'button';
           b.textContent = label;
-          b.style.cssText = POP_ITEM;
+          b.className = POP_ITEM;
           b.onmouseenter = () => (b.style.background = 'rgba(127,127,127,.15)');
           b.onmouseleave = () => (b.style.background = 'none');
           b.addEventListener('click', () => (close(), run()));
@@ -184,11 +184,11 @@ export const CHAT_FEATURES: Feature[] = [
       style.textContent = `${HEAD_BTN_CSS}
 .wwe-bell[aria-pressed=true]{color:#25d366;opacity:1}
 .wwe-online{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#25d366;border:2px solid #fff;box-sizing:border-box}
-.wwe-toast{position:fixed;z-index:10000;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#111b21;color:#fff;font:14px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.3)}`;
+.wwe-toast{position:fixed;z-index:10000;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 18px;border-radius:999px;font-size:14px}`;
       document.head.append(style);
       const nameOf = (id: string) => Chat.get(id)?.formattedTitle || id.split('@')[0];
       const toast = (text: string) => {
-        const el = Object.assign(document.createElement('div'), { className: 'wwe-toast', textContent: text });
+        const el = Object.assign(document.createElement('div'), { className: glass('wwe-toast'), textContent: text });
         el.setAttribute('role', 'status');
         document.body.append(el);
         setTimeout(() => el.remove(), 5000);

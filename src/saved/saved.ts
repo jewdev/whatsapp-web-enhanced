@@ -3,9 +3,11 @@
 import { download } from '../shared/dom';
 import { FILE_PREFIX, fromBase64, SAVED_PREFIX, storedKeys, type Saved, type StoredFile } from '../shared/saved';
 import { savedList, type Show } from '../shared/saved-view';
+import { followGlass } from '../shared/lens';
 import { initTheme } from '../shared/theme';
 
-initTheme(); // Theme only: this page has its own plain style, no glass.
+followGlass();
+initTheme();
 
 let all: Saved[] = [];
 const q = document.getElementById('q') as HTMLInputElement;
