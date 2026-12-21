@@ -16,9 +16,9 @@ const CSS = `.wwe-qr{position:fixed;z-index:10000;max-height:min(360px,50vh);ove
 .wwe-qr .wwe-qr-manage{margin-top:4px;border-top:1px solid var(--g-line);border-radius:0 0 12px 12px;color:var(--g-muted);font-size:13.5px}
 .wwe-qr-empty{padding:8px 12px;color:var(--g-muted)}
 .wwe-qr-row{display:grid;grid-template-columns:110px 1fr auto;align-items:start;gap:8px;margin-bottom:8px}
-.wwe-qr input{min-width:0;height:34px}
-.wwe-qr textarea{min-width:0;min-height:34px;resize:vertical;line-height:1.35}
-.wwe-qr-row .wwe-g-btn{height:34px;width:34px;padding:0}
+.wwe-qr input,.wwe-qr textarea{box-sizing:border-box;min-width:0;height:34px;line-height:20px}
+.wwe-qr textarea{height:auto;min-height:34px;max-height:180px;field-sizing:content;resize:none}
+.wwe-qr-row .wwe-g-btn{align-self:stretch;height:auto;width:34px;padding:0}
 .wwe-qr-bar{display:flex;gap:8px;justify-content:flex-end;padding:4px 0 2px}`;
 
 export const QUICK_REPLIES: Feature = {
@@ -85,7 +85,7 @@ export const QUICK_REPLIES: Feature = {
       const row = (q: QuickReply) => {
         const r = el('div', 'wwe-qr-row');
         const short = Object.assign(el('input'), { value: q.shortcut, placeholder: 'shortcut', ariaLabel: 'Shortcut' });
-        const text = Object.assign(el('textarea'), { value: q.text, rows: 2, placeholder: 'Reply text', ariaLabel: 'Reply text' });
+        const text = Object.assign(el('textarea'), { value: q.text, rows: 1, placeholder: 'Reply text', ariaLabel: 'Reply text' });
         const del = Object.assign(el('button', 'wwe-g-btn', '✕'), { type: 'button', title: 'Delete', ariaLabel: 'Delete' });
         del.addEventListener('click', () => r.remove());
         r.append(short, text, del);
