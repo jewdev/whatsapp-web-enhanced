@@ -9,5 +9,5 @@
 ## Checklist
 
 - [ ] `npm run build` and `npm test` pass
-- [ ] PR title follows [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `perf:` ...)
+- [ ] PR title follows [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `perf:` ...); it ends up in the release notes users see
 - [ ] New features are added to `src/shared/settings.ts` (with a hook in `src/inject/features/`) and the README table
