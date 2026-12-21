@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deviceFromMsgId, editHistory, mentionGroups, msgIdFromDataId, ownMsgKeys, phoneDigits, quickMatches, quickReplies, serializedIds } from '../src/shared/logic';
+import { deviceFromMsgId, editHistory, fillReply, mentionGroups, msgIdFromDataId, ownMsgKeys, phoneDigits, quickMatches, quickReplies, serializedIds } from '../src/shared/logic';
 
 describe('deviceFromMsgId', () => {
   it('reads the ID shapes seen on live WhatsApp Web', () => {
@@ -72,5 +72,18 @@ describe('quick replies', () => {
     expect(quickMatches(items, '/zzz')).toEqual([]);
     expect(quickMatches(items, 'hi /addr')).toBeNull();
     expect(quickMatches(items, '/addr more')).toBeNull();
+  });
+});
+
+describe('fillReply', () => {
+  const at = new Date(2026, 11, 21, 9, 5);
+  it('fills the first name, date and time, any case', () => {
+    expect(fillReply('Hi {name}!', 'Dana Levi', at)).toBe('Hi Dana!');
+    expect(fillReply('{NAME} {Date} {time}', 'Dana', at)).toBe(`Dana ${at.toLocaleDateString()} ${at.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`);
+  });
+  it('keeps {name} when there is no name, and leaves other braces alone', () => {
+    expect(fillReply('Hi {name}', undefined, at)).toBe('Hi {name}');
+    expect(fillReply('Hi {name}', '  ', at)).toBe('Hi {name}');
+    expect(fillReply('{other} {name', 'Dana', at)).toBe('{other} {name');
   });
 });

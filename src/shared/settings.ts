@@ -62,7 +62,7 @@ export const FEATURES: FeatureInfo[] = [
   { key: 'exportChat', group: 'chats', label: 'Export chat', hint: 'A button in the chat header saves the loaded messages as a text file, or as a ZIP with their photos, videos, voice messages and documents. Scroll up first to include older ones.' },
   { key: 'messageNumber', group: 'chats', label: 'Message a number', hint: 'A button above the chat list: type a phone number with country code and its chat opens, without saving it as a contact.' },
   { key: 'savedPanel', group: 'chats', label: 'Saved messages panel', hint: 'A button above the chat list shows your saved messages on WhatsApp Web, with their photos, videos and voice messages. Open one to jump to it in its chat.' },
-  { key: 'quickReplies', group: 'chats', label: 'Quick replies', hint: 'Type / in a chat to pick one of your saved replies, or to add and edit them. Picking one fills in the message; you still press Enter to send.' },
+  { key: 'quickReplies', group: 'chats', label: 'Quick replies', hint: 'Type / in a chat to pick one of your saved replies, or to add and edit them. Picking one fills in the message; you still press Enter to send. {name}, {date} and {time} in a reply become the contact\'s first name, today\'s date and the time.' },
   { key: 'privacyBlur', group: 'privacy', label: 'Privacy blur', hint: 'Blurs names, photos, previews and messages until you point at them. Turn it on and off on WhatsApp Web with Alt+B.' },
   { key: 'hiddenReadTicks', group: 'privacy', label: 'Blue ticks with receipts off', hint: 'See when people read your messages after you turn off read receipts on your phone.' },
   { key: 'noReadReceipts', group: 'privacy', label: 'Read without blue ticks', hint: 'Open chats without telling the sender you read them.' },

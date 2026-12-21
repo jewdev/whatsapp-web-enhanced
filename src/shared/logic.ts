@@ -76,3 +76,16 @@ export function phoneDigits(input: string): string | null {
   const digits = s.replace(/^(\+|00)/, '');
   return /^[1-9]\d{6,14}$/.test(digits) ? digits : null;
 }
+
+/**
+ * Fills {name} (the contact's first name), {date} and {time} in a quick reply. Without a name (a group,
+ * or a number with no name) {name} stays as typed, so it shows in the message box before sending.
+ */
+export function fillReply(text: string, name: string | undefined, at = new Date()): string {
+  const first = name?.trim().split(/\s+/)[0];
+  return text.replace(/\{(name|date|time)\}/gi, (all, k: string) => {
+    const key = k.toLowerCase();
+    if (key === 'name') return first || all;
+    return key === 'date' ? at.toLocaleDateString() : at.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  });
+}

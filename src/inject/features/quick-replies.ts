@@ -2,7 +2,7 @@
 // Picking one fills the box; you send it yourself. "Manage" in the list edits them.
 
 import { el } from '../../shared/dom';
-import { quickMatches, quickReplies, type QuickReply } from '../../shared/logic';
+import { fillReply, quickMatches, quickReplies, type QuickReply } from '../../shared/logic';
 import { addStyle, composer, fillComposer, glass } from '../dom';
 import { getQuick, setQuick } from '../store';
 import type { Feature } from '../wa';
@@ -23,8 +23,15 @@ const CSS = `.wwe-qr{position:fixed;z-index:10000;max-height:min(360px,50vh);ove
 
 export const QUICK_REPLIES: Feature = {
   key: 'quickReplies',
-  needs: {},
-  enable: () => {
+  needs: { WAWebCollections: 'Chat' },
+  enable: (m) => {
+    const { Chat } = m.WAWebCollections;
+    // The open chat's contact name for {name}: the name you saved, else the one they set. None for groups.
+    const contactName = (): string | undefined => {
+      const chat = Chat.getActive();
+      if (!chat || chat.id?.server === 'g.us') return undefined;
+      return chat.contact?.name || chat.contact?.pushname || chat.contact?.verifiedName || undefined;
+    };
     const unstyle = addStyle(CSS);
     let pop: HTMLElement | undefined;
     let shown: QuickReply[] = [];
@@ -48,7 +55,7 @@ export const QUICK_REPLIES: Feature = {
     const pick = (q: QuickReply) => {
       const box = composer();
       close();
-      if (box) fillComposer(box, q.text);
+      if (box) fillComposer(box, fillReply(q.text, contactName()));
     };
 
     const list = (box: HTMLElement, items: QuickReply[]) => {
@@ -85,7 +92,7 @@ export const QUICK_REPLIES: Feature = {
       const row = (q: QuickReply) => {
         const r = el('div', 'wwe-qr-row');
         const short = Object.assign(el('input'), { value: q.shortcut, placeholder: 'shortcut', ariaLabel: 'Shortcut' });
-        const text = Object.assign(el('textarea'), { value: q.text, rows: 1, placeholder: 'Reply text', ariaLabel: 'Reply text' });
+        const text = Object.assign(el('textarea'), { value: q.text, rows: 1, placeholder: 'Reply text: {name}, {date} and {time} fill in', ariaLabel: 'Reply text' });
         const del = Object.assign(el('button', 'wwe-g-btn', '✕'), { type: 'button', title: 'Delete', ariaLabel: 'Delete' });
         del.addEventListener('click', () => r.remove());
         r.append(short, text, del);
