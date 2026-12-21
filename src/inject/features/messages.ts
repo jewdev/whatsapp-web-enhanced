@@ -397,7 +397,7 @@ export const MESSAGE_FEATURES: Feature[] = [
         const model = asked.has(id) ? modelFor(Chat, id) : undefined;
         if (model && model.type !== 'ciphertext') opened(model);
         if (!getSaved(id)?.viewOnce || row.querySelector('.wwe-vo-note')) return;
-        addNote(row, 'wwe-vo-note', '👁 View once, opened here by WhatsApp-Web-Enhanced');
+        addNote(row, 'wwe-vo-note', '👁 View once, opened here by WhatsApp Web Enhanced');
       }, '.wwe-vo-note');
       return () => {
         Msg.off('add', onAdd);

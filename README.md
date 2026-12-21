@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/icon.svg" width="128" alt="WhatsApp-Web-Enhanced">
+  <img src="docs/icon.svg" width="128" alt="WhatsApp Web Enhanced">
 </p>
 
-<h1 align="center">WhatsApp-Web-Enhanced</h1>
+<h1 align="center">WhatsApp Web Enhanced</h1>
 
 <p align="center">
   <b>Keep what others delete. See more of every message.</b><br>
@@ -168,7 +168,7 @@ broken. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Disclaimer
 
-WhatsApp-Web-Enhanced is an independent, unofficial project, not affiliated with, endorsed by, or
+WhatsApp Web Enhanced is an independent, unofficial project, not affiliated with, endorsed by, or
 sponsored by WhatsApp or Meta Platforms, Inc. "WhatsApp" is a trademark of WhatsApp LLC. Using it may
 go against WhatsApp's Terms of Service; you use it at your own risk.
 

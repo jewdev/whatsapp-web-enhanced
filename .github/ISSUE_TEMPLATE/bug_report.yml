@@ -1,11 +1,11 @@
 name: 🐞 Bug report
-description: Something in WhatsApp-Web-Enhanced is broken or stopped working.
+description: Something in WhatsApp Web Enhanced is broken or stopped working.
 labels: ["bug", "needs triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! WhatsApp-Web-Enhanced patches WhatsApp Web's internal modules, so features can break when WhatsApp updates. The settings page marks those as **Broken by a WhatsApp update**. The details below help pin down what changed.
+        Thanks for reporting! WhatsApp Web Enhanced patches WhatsApp Web's internal modules, so features can break when WhatsApp updates. The settings page marks those as **Broken by a WhatsApp update**. The details below help pin down what changed.
 
         **Don't paste private messages or phone numbers.** Blur usernames in screenshots if you'd rather not share them.
 

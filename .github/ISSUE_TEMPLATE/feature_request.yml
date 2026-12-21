@@ -1,5 +1,5 @@
 name: ✨ Feature request
-description: Suggest something WhatsApp-Web-Enhanced could add or do better.
+description: Suggest something WhatsApp Web Enhanced could add or do better.
 labels: ["enhancement", "needs triage"]
 body:
   - type: textarea

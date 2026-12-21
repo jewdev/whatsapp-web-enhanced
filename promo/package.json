@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Renders the WhatsApp-Web-Enhanced promo video (docs/whatsapp-web-enhanced-promo.mp4) from HTML scenes.",
+  "description": "Renders the WhatsApp Web Enhanced promo video (docs/whatsapp-web-enhanced-promo.mp4) from HTML scenes.",
   "scripts": {
     "preview": "node serve.mjs",
     "audio": "node audio/make-audio.mjs",

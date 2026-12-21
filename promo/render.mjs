@@ -1,4 +1,4 @@
-// Renders the WhatsApp-Web-Enhanced promo: HTML scenes → frames (headless Chromium) → H.264/VP9 with synthesized audio.
+// Renders the WhatsApp Web Enhanced promo: HTML scenes → frames (headless Chromium) → H.264/VP9 with synthesized audio.
 //
 //   node render.mjs                 full render → ../docs/whatsapp-web-enhanced-promo.mp4 (+ .webm, poster)
 //   node render.mjs --no-webm       skip the WebM

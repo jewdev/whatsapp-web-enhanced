@@ -46,7 +46,7 @@ export function glass() {
   const [start, end] = SCENES.glass;
   const root = h('div');
   const caps = ['A settings page *made of glass.', '*Liquid bends the light at its edges.', '*Clear has no blur at all.', '*Frosted, the default.'].map(centered);
-  const { win, fr } = pageWindow('glass', 'options', 'Settings · WhatsApp-Web-Enhanced');
+  const { win, fr } = pageWindow('glass', 'options', 'Settings · WhatsApp Web Enhanced');
   const cur = cursor(root);
   root.append(...caps.map((c) => c.el), win.el, cur.el);
   const lookAt = (t) => {
@@ -84,7 +84,7 @@ export function savedScene() {
   const [start, end] = SCENES.saved;
   const root = h('div');
   const caps = ['Kept *for good.', 'Search *everything they took back.'].map(centered);
-  const { win, fr } = pageWindow('saved', 'saved', 'Saved messages · WhatsApp-Web-Enhanced');
+  const { win, fr } = pageWindow('saved', 'saved', 'Saved messages · WhatsApp Web Enhanced');
   const cur = cursor(root);
   root.append(...caps.map((c) => c.el), win.el, cur.el);
   return {
@@ -108,7 +108,7 @@ export function settingsScene() {
   const [start, end] = SCENES.settings;
   const root = h('div');
   const caps = ['Every feature has a *switch.', 'Find any setting *in a keystroke.', 'Or flip them *from the toolbar.'].map(centered);
-  const { win, fr } = pageWindow('settings', 'options', 'Settings · WhatsApp-Web-Enhanced');
+  const { win, fr } = pageWindow('settings', 'options', 'Settings · WhatsApp Web Enhanced');
   const pop = popupFrame('popup');
   const cur = cursor(root);
   root.append(...caps.map((c) => c.el), win.el, pop.wrap, cur.el);

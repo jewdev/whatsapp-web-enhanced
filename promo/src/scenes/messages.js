@@ -101,7 +101,7 @@ export function viewOnce() {
   const phText = h('div', { class: 'wa-vo', html: `${ic(ICON.once, 22)}<span>View once photo. For added privacy, open it on your phone.</span>` });
   ph.append(phText, h('span', { class: 'wa-b__meta' }, '18:41'));
   const photo = h('div', { class: 'wa-b' });
-  const n = note('👁 View once, opened here by WhatsApp-Web-Enhanced');
+  const n = note('👁 View once, opened here by WhatsApp Web Enhanced');
   photo.append(n, h('div', { class: 'wa-b__photo', html: sunset(5) }), h('span', { class: 'wa-b__meta', style: { color: '#fff' } }, '18:41'));
   s.app.msgs.append(a.el, ph, photo);
   return {
