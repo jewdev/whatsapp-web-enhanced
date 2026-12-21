@@ -2,7 +2,7 @@
 
 import { deviceFromMsgId, editHistory, REVOKE_SUBTYPES, type Device } from '../../shared/logic';
 import { mediaEl } from '../../shared/saved-view';
-import { addNote, watchRows } from '../dom';
+import { addNote, onDom, viewerMedia, watchRows } from '../dom';
 import { keepFile } from '../media';
 import { getFile, getSaved, putSaved } from '../store';
 import { isStatus, keyString, lookup, modelFor, now, patch, snapshot, STATUS_CHAT, type Feature, type Mod } from '../wa';
@@ -285,6 +285,44 @@ export const MESSAGE_FEATURES: Feature[] = [
       return () => {
         abort.abort();
         unwatch();
+      };
+    },
+  },
+  {
+    // A Save button over the big photo or video of the status viewer. Only while the Status tab is
+    // open: chat media has WhatsApp's own download button. The shown media is a decrypted blob: URL,
+    // so a plain download link saves it.
+    key: 'saveStatus',
+    needs: {},
+    enable: () => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wwe-save';
+      btn.textContent = '⬇ Save';
+      btn.title = 'Save to your computer';
+      btn.style.cssText = 'position:fixed;z-index:10000;padding:6px 14px;border:0;border-radius:16px;background:rgba(0,0,0,.6);color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer';
+      let media: HTMLImageElement | HTMLVideoElement | null = null;
+      // The viewer reacts to taps (pause, next): keep ours to the button.
+      for (const t of ['pointerdown', 'mousedown', 'click']) btn.addEventListener(t, (e) => e.stopPropagation());
+      btn.addEventListener('click', () => {
+        if (!media) return;
+        const a = document.createElement('a');
+        a.href = media.currentSrc || media.src;
+        a.download = `whatsapp-${new Date().toISOString().replace(/[:.]/g, '-')}.${media instanceof HTMLVideoElement ? 'mp4' : 'jpg'}`;
+        a.click();
+      });
+      const stop = onDom(() => {
+        const statusTab = document.querySelector('button[data-navbar-item][aria-label="Status"][aria-pressed="true"]');
+        media = statusTab && viewerMedia();
+        if (!media) return btn.remove();
+        const r = media.getBoundingClientRect();
+        btn.style.top = `${Math.max(8, r.bottom - 48)}px`;
+        btn.style.left = `${Math.max(8, r.right - 96)}px`;
+        if (!btn.isConnected) document.body.append(btn);
+      }, ['src']);
+      return () => {
+        stop();
+        btn.remove();
       };
     },
   },
