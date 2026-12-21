@@ -30,6 +30,7 @@ A full render takes a few minutes. Useful flags:
 | `node render.mjs --build` | Rebuild the extension before rendering |
 | `npm run preview` | Serve the composition at `http://127.0.0.1:5178/promo/index.html` (`?t=12` to jump, `?play` to play, arrow keys step frames) |
 | `npm run audio` | Write only the soundtrack to `out/audio.wav` |
+| `node social.mjs` | Render the repository's social preview (`social.html`) to `../docs/social-preview.png` |
 
 ## What's real and what's recreated
 

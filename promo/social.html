@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- The repository's social preview (Settings > Social preview): `node social.mjs` → ../docs/social-preview.png, 2560×1280. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>WhatsApp Web Enhanced social preview</title>
+    <link rel="stylesheet" href="styles/promo.css" />
+    <style>
+      #card { position: relative; width: 1280px; height: 640px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; align-items: center; }
+      .bg__pool--a { transform: translate(-380px, -520px); }
+      .bg__pool--b { transform: translate(760px, 180px); }
+      .bg__pool--c { transform: translate(300px, 420px); }
+      .icon { position: relative; margin-top: 86px; width: 116px; height: 116px; border-radius: 28px; filter: drop-shadow(0 18px 40px rgb(20 184 166 / 0.35)); }
+      h1 { position: relative; margin: 30px 0 0; font: 700 84px/1 var(--display); letter-spacing: -0.045em; color: var(--ink); }
+      .tag { position: relative; margin: 16px 0 0; font: 500 30px/1.2 var(--text); color: var(--ink-2); letter-spacing: -0.01em; }
+      .chips { position: relative; display: flex; gap: 12px; margin-top: 44px; }
+      .chips span { padding: 11px 20px; border-radius: 999px; font: 500 19px/1 var(--text); color: var(--ink); background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.1); backdrop-filter: blur(12px); }
+      .foot { position: absolute; bottom: 44px; display: flex; gap: 26px; font: 400 16.5px/1 var(--text); color: var(--ink-3); }
+      .foot b { font-weight: 500; color: var(--ink-2); }
+    </style>
+  </head>
+  <body>
+    <div id="card">
+      <div class="bg"><span class="bg__pool bg__pool--a"></span><span class="bg__pool bg__pool--b"></span><span class="bg__pool bg__pool--c"></span><div class="bg__lattice"></div><div class="bg__vignette"></div></div>
+      <img class="icon" src="../docs/icon.svg" alt="" />
+      <h1>WhatsApp Web Enhanced</h1>
+      <p class="tag">The tools WhatsApp Web leaves out.</p>
+      <div class="chips"><span>Deleted messages kept</span><span>View once, again</span><span>Online alerts</span><span>Quick replies</span><span>Privacy blur</span></div>
+      <div class="foot"><b>Chrome · Edge · Brave · Firefox</b><span>Free &amp; open source</span><span>Unofficial, not affiliated with WhatsApp or Meta</span></div>
+    </div>
+  </body>
+</html>
