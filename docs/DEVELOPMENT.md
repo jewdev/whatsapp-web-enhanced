@@ -40,7 +40,7 @@ read or fake them through `window.postMessage`.
 | `src/inject/dom.ts` | Watching WhatsApp Web's page: bubble notes, header buttons, popovers |
 | `src/inject/media.ts` | Fetching and decrypting message media, and keeping it for good |
 | `src/inject/main-world.ts` | Module loading, toggling, health reports, the Alt+B shortcut |
-| `src/inject/store.ts` | The page's copy of saved messages, kept files and watched contacts |
+| `src/inject/store.ts` | The page's copy of saved messages, kept files, watched contacts and quick replies |
 | `src/content/index.ts` | Bridge between `chrome.storage` and the page |
 | `src/popup/` | Popup |
 | `src/options/` | Settings page |

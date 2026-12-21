@@ -99,6 +99,7 @@ Every feature has a switch in the popup and on the settings page, and shows whet
 | **Export chat**: a header button saves the loaded messages as a text file, or as a ZIP with their photos, videos, voice messages and documents | On |
 | **Message a number**: type a phone number above the chat list and its chat opens, without saving the contact | On |
 | **Saved messages panel**: a button above the chat list shows your saved messages on WhatsApp Web, media included. Open one to jump to it in its chat | On |
+| **Quick replies**: type `/` in a chat to pick one of your saved replies, or to add and edit them. Picking one fills in the message; you still press Enter to send | On |
 
 ### 🔒 Privacy
 

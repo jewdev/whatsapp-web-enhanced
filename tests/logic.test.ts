@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deviceFromMsgId, editHistory, mentionGroups, msgIdFromDataId, ownMsgKeys, phoneDigits, serializedIds } from '../src/shared/logic';
+import { deviceFromMsgId, editHistory, mentionGroups, msgIdFromDataId, ownMsgKeys, phoneDigits, quickMatches, quickReplies, serializedIds } from '../src/shared/logic';
 
 describe('deviceFromMsgId', () => {
   it('reads the ID shapes seen on live WhatsApp Web', () => {
@@ -56,5 +56,21 @@ describe('message a number', () => {
   });
   it('refuses what cannot be a number', () => {
     for (const bad of ['', 'hello', '12345', '0501234567', '+1234567890123456', '12a4567890']) expect(phoneDigits(bad)).toBeNull();
+  });
+});
+
+describe('quick replies', () => {
+  it('keeps well-formed replies, normalising shortcuts', () => {
+    expect(quickReplies([{ shortcut: '/Hi There', text: 'Hello!' }, { shortcut: 'x', text: '  ' }, { shortcut: '', text: 'a' }, null, 'junk'])).toEqual([{ shortcut: 'hithere', text: 'Hello!' }]);
+    expect(quickReplies({})).toEqual([]);
+  });
+  it('offers matches only when the whole message is a slash word, exact first', () => {
+    const items = [{ shortcut: 'addr2', text: 'b' }, { shortcut: 'addr', text: 'a' }, { shortcut: 'bye', text: 'c' }];
+    expect(quickMatches(items, '/addr')?.map((q) => q.shortcut)).toEqual(['addr', 'addr2']);
+    expect(quickMatches(items, '/')?.length).toBe(3);
+    expect(quickMatches(items, '/ADD\n')?.length).toBe(2);
+    expect(quickMatches(items, '/zzz')).toEqual([]);
+    expect(quickMatches(items, 'hi /addr')).toBeNull();
+    expect(quickMatches(items, '/addr more')).toBeNull();
   });
 });

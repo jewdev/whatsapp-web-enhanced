@@ -48,6 +48,28 @@ export function editHistory(versions: readonly string[]): string {
   return versions.map((v, i) => (i === 0 ? `✏️ Original: ${v}` : `✏️ Edit ${i}: ${v}`)).join('\n');
 }
 
+/** A saved reply: typing "/shortcut" as the whole message offers `text`. */
+export interface QuickReply {
+  shortcut: string;
+  text: string;
+}
+
+/** Quick replies from storage or the page: well-formed ones only, shortcuts lowercase without spaces or "/". */
+export function quickReplies(raw: unknown): QuickReply[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((q) => ({ shortcut: String(q?.shortcut ?? '').replace(/^\/+|\s+/g, '').toLowerCase().slice(0, 40), text: String(q?.text ?? '').slice(0, 4000) }))
+    .filter((q) => q.shortcut && q.text.trim());
+}
+
+/** The replies to offer for what is typed: null unless the whole message is "/" plus a word. Exact match first. */
+export function quickMatches(items: readonly QuickReply[], typed: string): QuickReply[] | null {
+  const m = /^\/(\S*)$/.exec(typed.trim());
+  if (!m) return null;
+  const q = m[1].toLowerCase();
+  return items.filter((i) => i.shortcut.startsWith(q)).sort((a, b) => Number(b.shortcut === q) - Number(a.shortcut === q));
+}
+
 /** Digits of a phone number typed with country code ("+1 (555) 010-0199", "00972 50..."), or null if it can't be one. */
 export function phoneDigits(input: string): string | null {
   const s = input.trim().replace(/[\s().-]/g, '');

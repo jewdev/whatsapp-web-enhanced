@@ -2,6 +2,7 @@
 // messages, stores the feature health and the messages it saves, and keeps both sides in step.
 
 import { FILE_PREFIX, fromBase64, MAX_FILE, mergeSaved, SAVED_PREFIX, toBase64, type Saved, type StoredFile } from '../shared/saved';
+import { quickReplies } from '../shared/logic';
 import { DEFAULTS, HANDSHAKE, mergeSettings, RETRY, type FeatureKey, type FromPage, type ToPage } from '../shared/settings';
 
 const SAVE_DELAY = 500;
@@ -22,6 +23,7 @@ async function pushAll() {
   const all = await chrome.storage.local.get(null);
   post({ type: 'saved', all: true, entries: Object.keys(all).filter((k) => k.startsWith(SAVED_PREFIX)).map((k) => all[k] as Saved) });
   post({ type: 'watch', ids: (all.watch as string[] | undefined) ?? [] });
+  post({ type: 'quick', items: quickReplies(all.quick) });
 }
 
 // Saves arrive in bursts (a chat loading its edits); merge them into storage once per burst.
@@ -71,6 +73,7 @@ window.addEventListener(
       else if (d?.type === 'file') void keepFile(d.id, d.mime, d.data).catch((e) => console.warn('[WWE] could not keep file', e));
       else if (d?.type === 'file?') void sendFile(d.id, d.req);
       else if (d?.type === 'watch' && Array.isArray(d.ids)) void chrome.storage.local.set({ watch: d.ids });
+      else if (d?.type === 'quick') void chrome.storage.local.set({ quick: quickReplies(d.items) });
       else if (d?.type === 'toggle' && d.key in DEFAULTS) void toggle(d.key);
     };
     void pushSettings();
@@ -94,4 +97,5 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
   if (entries.length || removed.length) post({ type: 'saved', entries, removed });
   if (changes.watch) post({ type: 'watch', ids: (changes.watch.newValue as string[] | undefined) ?? [] });
+  if (changes.quick) post({ type: 'quick', items: quickReplies(changes.quick.newValue) });
 });

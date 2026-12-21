@@ -1,12 +1,14 @@
 // Page-side copy of what the extension keeps in chrome.storage.local, which the MAIN world cannot
-// reach: saved messages and the contacts watched for online alerts. Writes go to the content
+// reach: saved messages, the contacts watched for online alerts and quick replies. Writes go to the content
 // script over the private port (queued until it is connected); it sends back the stored state.
 
+import type { QuickReply } from '../shared/logic';
 import { mergeSaved, type Saved } from '../shared/saved';
 import type { FeatureKey, FromPage, ToPage } from '../shared/settings';
 
 const saved = new Map<string, Saved>();
 let watched: string[] = [];
+let quick: QuickReply[] = [];
 type Send = (m: FromPage, transfer?: Transferable[]) => void;
 let send: Send | undefined;
 const queue: [FromPage, Transferable[]?][] = [];
@@ -45,6 +47,8 @@ export function receiveStore(m: ToPage) {
     changed();
   } else if (m.type === 'watch') {
     watched = m.ids;
+  } else if (m.type === 'quick') {
+    quick = m.items;
   } else if (m.type === 'file') {
     fileWaits.get(m.req)?.(m.data && m.mime ? new Blob([m.data], { type: m.mime }) : undefined);
     fileWaits.delete(m.req);
@@ -79,6 +83,13 @@ export function getFile(id: string): Promise<Blob | undefined> {
 
 /** Flip a feature's setting (its own hotkey, e.g. Alt+B for privacy blur). */
 export const toggleFeature = (key: FeatureKey) => post({ type: 'toggle', key });
+
+export const getQuick = (): readonly QuickReply[] => quick;
+
+export function setQuick(items: QuickReply[]) {
+  quick = items;
+  post({ type: 'quick', items });
+}
 
 export const getWatched = (): readonly string[] => watched;
 

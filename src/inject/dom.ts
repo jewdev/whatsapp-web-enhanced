@@ -132,3 +132,26 @@ export function viewerMedia(): HTMLImageElement | HTMLVideoElement | null {
     ) ?? null
   );
 }
+
+/** The open chat's message box. */
+export const composer = () => document.querySelector<HTMLElement>('#main footer [contenteditable="true"]');
+
+/**
+ * Replace what is typed in the message box with `text`. WhatsApp's editor (Lexical) ignores
+ * execCommand here, but takes a paste over a selection of its text, line breaks included (Dec 2026).
+ */
+export function fillComposer(box: HTMLElement, text: string) {
+  box.focus();
+  const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+  const first = walk.nextNode();
+  let last = first;
+  while (walk.nextNode()) last = walk.currentNode;
+  const range = document.createRange();
+  if (first && last) range.setStart(first, 0), range.setEnd(last, last.textContent?.length ?? 0);
+  else range.selectNodeContents(box);
+  getSelection()?.removeAllRanges();
+  getSelection()?.addRange(range);
+  const data = new DataTransfer();
+  data.setData('text/plain', text);
+  box.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+}
