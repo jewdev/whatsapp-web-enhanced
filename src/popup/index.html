@@ -21,42 +21,50 @@
       <div id="status" class="status glass"><span class="status__dot" aria-hidden="true"></span><span id="status-text">Checking…</span></div>
     </header>
 
-    <p id="note" class="note glass" hidden>Open WhatsApp Web to check which features work.</p>
-
-    <section class="panel glass" aria-labelledby="features-title">
-      <header class="panel__head">
-        <span class="panel__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 18.5 5.6 15A7.5 7.5 0 1 1 9 18.4Z" /></svg>
+    <section id="update" class="update glass" aria-labelledby="update-title" hidden>
+      <div class="update__head">
+        <span class="update__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
         </span>
-        <h2 id="features-title">Features</h2>
-        <span id="count" class="count"></span>
-      </header>
-      <div id="features" class="panel__list"></div>
+        <div class="update__text">
+          <h2 id="update-title" class="update__title"></h2>
+          <p id="update-sub" class="update__sub"></p>
+        </div>
+        <div class="update__actions">
+          <button id="update-get" class="pill-btn pill-btn--accent" type="button" title="How to update">Update</button>
+          <button id="update-skip" class="pill-btn pill-btn--quiet" type="button" title="Skip this version">Skip</button>
+        </div>
+      </div>
+      <details class="update__notes">
+        <summary>What's new</summary>
+        <div id="update-notes" class="notes"></div>
+      </details>
     </section>
 
-    <section class="panel panel--power glass" aria-labelledby="risky-title">
-      <header class="panel__head">
-        <span class="panel__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19Z" /><path d="M12 10v4M12 17h.01" /></svg>
-        </span>
-        <h2 id="risky-title">Use with care</h2>
-      </header>
-      <p class="panel__intro">These lift limits WhatsApp uses against spam. Using them a lot can get your account flagged or banned.</p>
-      <div id="risky" class="panel__list"></div>
+    <p id="note" class="today glass" hidden>Open WhatsApp Web to check which features work.</p>
+
+    <form id="find-form" class="find glass" role="search">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <input id="find" type="search" placeholder="Find a setting" aria-label="Find a setting" autocomplete="off" spellcheck="false" />
+    </form>
+
+    <section class="group" aria-labelledby="quick-title">
+      <h1 id="quick-title" class="group__title">Quick switches <span id="count" class="count"></span></h1>
+      <div id="tiles" class="quick glass"></div>
     </section>
 
     <nav class="dock glass" aria-label="Tools">
-      <button id="saved" class="dock__btn dock__btn--accent" type="button">
+      <button id="saved" class="dock__btn" type="button">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4Z" /></svg>
         <span id="saved-text">Saved messages</span>
       </button>
-      <button id="settings" class="dock__btn" type="button">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
-        <span>Settings</span>
+      <button id="theme" class="dock__btn" type="button"></button>
+      <button id="settings" class="dock__btn dock__btn--accent" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+        <span>All settings</span>
       </button>
     </nav>
 
-    <footer class="foot">Changes apply right away, no reload needed. Unofficial: not affiliated with WhatsApp or Meta.</footer>
     <script type="module" src="./popup.ts"></script>
   </body>
 </html>

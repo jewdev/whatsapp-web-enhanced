@@ -4,6 +4,7 @@
 
 import { SAVED_PREFIX, storedKeys } from '../shared/saved';
 import { download, el } from '../shared/dom';
+import { groupIcon } from '../shared/icons';
 import { followGlass } from '../shared/lens';
 import { DEFAULTS, FEATURES, GROUPS, HEALTH_TEXT, mergeSettings, type FeatureInfo, type GroupKey, type HealthReport, type Settings } from '../shared/settings';
 import { GLASS_LABEL, GLASS_ORDER, initTheme, saveUi, THEME_LABEL, THEME_ORDER, themeIcon, mergeUi, UI_DEFAULTS, type Ui } from '../shared/theme';
@@ -53,14 +54,7 @@ async function save(next: Settings) {
 }
 
 // ---------------- rendering ----------------
-const GROUP_ICON: Record<GroupKey, string> = {
-  messages: '<path d="M4.5 18.5 5.6 15A7.5 7.5 0 1 1 9 18.4Z"/>',
-  chats: '<path d="M4 6.5h16M4 12h16M4 17.5h10"/>',
-  privacy: '<path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6Z"/>',
-  risky: '<path d="M12 3 2.5 20h19Z"/><path d="M12 10v4M12 17h.01"/>',
-};
-const icon = (g: GroupKey) =>
-  `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GROUP_ICON[g]}</svg>`;
+const icon = (g: GroupKey) => groupIcon(g);
 
 const featuresOf = (g: GroupKey) => FEATURES.filter((f) => f.group === g);
 
@@ -321,6 +315,8 @@ ui = mergeUi(sync.ui);
 health = (local.health as HealthReport) ?? {};
 const savedCount = keys.filter((k) => k.startsWith(SAVED_PREFIX)).length;
 $('saved-count').textContent = savedCount === 1 ? '1 message kept' : `${savedCount} messages kept`;
+// The popup's "Find a setting" opens this page with ?q=: start with that search.
+$<HTMLInputElement>('search').value = new URLSearchParams(location.search).get('q') ?? '';
 render();
 if (ui.updates) void checkUpdates(false);
 else renderUpdates(await loadUpdates());
