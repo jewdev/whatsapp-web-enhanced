@@ -19,7 +19,17 @@ const CSS = `.wwe-qr{position:fixed;z-index:10000;max-height:min(360px,50vh);ove
 .wwe-qr input,.wwe-qr textarea{box-sizing:border-box;min-width:0;height:34px;line-height:20px}
 .wwe-qr textarea{height:auto;min-height:34px;max-height:180px;field-sizing:content;resize:none}
 .wwe-qr-row .wwe-g-btn{align-self:stretch;height:auto;width:34px;padding:0}
-.wwe-qr-bar{display:flex;gap:8px;justify-content:flex-end;padding:4px 0 2px}`;
+.wwe-qr-bar{display:flex;gap:8px;justify-content:flex-end;padding:4px 0 2px}
+.wwe-qr-bar .wwe-qr-q{margin-right:auto;width:32px;padding:0}
+.wwe-qr-bar .wwe-qr-q[aria-expanded=true]{background:var(--g-accent);color:var(--g-accent-ink)}
+.wwe-qr-help{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:var(--g-fill);font-size:13.5px}
+.wwe-qr-help[hidden]{display:none}
+.wwe-qr-help-row{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:baseline;padding:3px 0}
+.wwe-qr-help code,.wwe-qr-help-ex code{font:12.5px ui-monospace,Consolas,monospace;color:var(--g-accent)}
+.wwe-qr-help-row span{color:var(--g-muted)}
+.wwe-qr-help-ex{margin-top:8px;padding-top:8px;border-top:1px solid var(--g-line);line-height:1.5}
+.wwe-qr-help-ex b{font-weight:600}
+.wwe-qr-help-note{margin-top:6px;color:var(--g-muted);font-size:12.5px}`;
 
 export const QUICK_REPLIES: Feature = {
   key: 'quickReplies',
@@ -108,9 +118,30 @@ export const QUICK_REPLIES: Feature = {
         close();
         box.focus();
       });
+      // "?": the placeholders, each with what it becomes now, in this chat.
+      const sample = contactName() ?? 'Dana';
+      const help = el('div', 'wwe-qr-help');
+      help.hidden = true;
+      help.id = 'wwe-qr-help';
+      for (const [code, what] of [['{name}', "The contact's first name"], ['{date}', "Today's date"], ['{time}', 'The time now']]) {
+        const r = el('div', 'wwe-qr-help-row');
+        r.append(el('code', '', code), el('span', '', what), el('b', '', fillReply(code, sample)));
+        help.append(r);
+      }
+      const example = 'Hi {name}, see you {date} at {time}';
+      const ex = el('div', 'wwe-qr-help-ex');
+      ex.append(el('code', '', example), el('br'), '→ ', el('b', '', fillReply(example, sample)));
+      help.append(ex, el('div', 'wwe-qr-help-note', 'In a group, or for a contact with no name, {name} stays as written.'));
+      const q = Object.assign(el('button', 'wwe-g-btn wwe-qr-q', '?'), { type: 'button', title: 'Placeholders', ariaLabel: 'Placeholders' });
+      q.setAttribute('aria-expanded', 'false');
+      q.setAttribute('aria-controls', help.id);
+      q.addEventListener('click', () => {
+        help.hidden = !help.hidden;
+        q.setAttribute('aria-expanded', String(!help.hidden));
+      });
       const bar = el('div', 'wwe-qr-bar');
-      bar.append(add, done);
-      p.replaceChildren(rows, bar);
+      bar.append(q, add, done);
+      p.replaceChildren(rows, help, bar);
       if (!getQuick().length) row({ shortcut: '', text: '' }).focus();
     };
 
