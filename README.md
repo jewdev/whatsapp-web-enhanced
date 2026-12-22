@@ -114,6 +114,8 @@ Every feature has a switch in the popup and on the settings page, and shows whet
 | **Message a number**: type a phone number above the chat list and its chat opens, without saving the contact | On |
 | **Saved messages panel**: a button above the chat list shows your saved messages on WhatsApp Web, media included. Open one to jump to it in its chat | On |
 | **Quick replies**: type `/` in a chat to pick one of your saved replies, or to add and edit them. Picking one fills in the message; you still press Enter to send. `{name}`, `{date}` and `{time}` become the contact's first name, today's date and the time | On |
+| **Send photos in HD**: every photo you attach is sent in HD, 2560 pixels on its long side. Smaller ones are enlarged, which adds no detail | Off |
+| **Chat theme**: color your chats with one of WhatsApp's 22 own themes, not released on WhatsApp Web yet. Only you see it | Default (no change) |
 
 ### 🔒 Privacy
 
@@ -125,12 +127,14 @@ Every feature has a switch in the popup and on the settings page, and shows whet
 | **View statuses unseen** | Off |
 | **Hide typing and recording** | Off |
 | **Hide online** | Off |
+| **Appear as**: pick iPhone, Android or Web as the device your new messages seem sent from, for extensions that show the sender's device | Web (no change) |
 
 ### ⚠️ Use with care
 
 | Feature | Default |
 | --- | --- |
 | **Forward to any number of chats** | Off |
+| **Forward without the label**: messages you forward reach others without "Forwarded" | Off |
 | **Delete for everyone anytime** | Off |
 
 > [!WARNING]

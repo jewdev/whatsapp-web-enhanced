@@ -37,6 +37,10 @@ const FEATURE_ICON: Partial<Record<FeatureKey, string>> = {
   savedPanel: '<path d="M6 3.5h12v17l-6-4-6 4Z"/>',
   // a message with a bolt
   quickReplies: '<path d="M4.5 18.5 5.6 15A7.5 7.5 0 1 1 9 18.4Z"/><path d="m12.8 7.5-2.6 4h3.6l-2.6 4"/>',
+  // a photo with a sparkle
+  hdPhotos: '<path d="M13 4.5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V12"/><path d="m4 16 4.5-4.5 7.5 8"/><path d="M18.5 2.5v6M15.5 5.5h6"/>',
+  // a palette
+  chatTheme: '<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.4 0 2-.9 2-1.8 0-1.3-1-1.6-1-2.7 0-.9.7-1.5 1.7-1.5h2.3a3.5 3.5 0 0 0 3.5-3.5c0-4.2-3.8-7.5-8.5-7.5Z"/><path d="M7.5 12h.01M9.5 8h.01M14.5 8h.01"/>',
   // a crossed-out eye
   privacyBlur: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>',
   // two ticks
@@ -49,8 +53,12 @@ const FEATURE_ICON: Partial<Record<FeatureKey, string>> = {
   hideTyping: '<path d="M4.5 18.5 5.6 15A7.5 7.5 0 1 1 9 18.4Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>',
   // a person with an x
   hideOnline: '<circle cx="10" cy="8" r="3.8"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="m16.5 4.5 4 4M20.5 4.5l-4 4"/>',
+  // a phone with a swap arrow
+  spoofDevice: '<rect x="3.5" y="3.5" width="10" height="17" rx="2"/><path d="M7.5 17.5h2"/><path d="M17 9.5h4l-2-2.5M21 14.5h-4l2 2.5"/>',
   // a forward arrow
   unlimitedForward: '<path d="m14 5 6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v1"/>',
+  // a forward arrow, crossed out
+  noForwardLabel: '<path d="m14 5 6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v1"/><path d="M4 4l16 16"/>',
   // a bin
   revokeAnytime: '<path d="M5 7h14M9.5 7V4.5h5V7M7 7l1 12.5h8L17 7"/><path d="M10 11v5M14 11v5"/>',
 };

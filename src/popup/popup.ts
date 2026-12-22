@@ -1,10 +1,11 @@
 // Popup, laid out like Glassgram's: status, update banner, "Find a setting", the quick switches in two
 // columns (risky ones last, full width), and a dock with Saved messages, the theme and All settings.
 
+import { select } from '../shared/dom';
 import { featureIcon } from '../shared/icons';
 import { followGlass } from '../shared/lens';
 import { SAVED_PREFIX, storedKeys } from '../shared/saved';
-import { FEATURES, HEALTH_TEXT, mergeSettings, type FeatureInfo, type HealthReport, type Settings } from '../shared/settings';
+import { CHOICES, FEATURES, HEALTH_TEXT, isOn, mergeSettings, type FeatureInfo, type HealthReport, type Settings } from '../shared/settings';
 import { initTheme, saveUi, THEME_LABEL, THEME_ORDER, themeIcon, type ThemeChoice } from '../shared/theme';
 import { renderReleaseNotes } from '../shared/release-notes';
 import { availableUpdate, loadUpdateState, newerThan, onUpdateStateChanged, patchUpdateState, type UpdateState } from '../shared/updates';
@@ -41,6 +42,17 @@ function quickRow(f: FeatureInfo, health: HealthReport[keyof HealthReport]): HTM
   label.textContent = f.risky ? f.label : (f.short ?? f.label);
   row.append(ic, label);
   if (f.risky) row.append(Object.assign(document.createElement('span'), { className: 'quick__risk', textContent: 'Ban risk' }));
+  const choices = CHOICES[f.key];
+  if (choices) {
+    row.append(
+      select(id, f.label, choices, String(settings[f.key]), (choice) => {
+        settings = { ...settings, [f.key]: choice };
+        updateCount();
+        void chrome.storage.sync.set({ settings });
+      }),
+    );
+    return row;
+  }
   const sw = document.createElement('span');
   sw.className = 'switch switch--sm';
   const input = Object.assign(document.createElement('input'), { type: 'checkbox', id, checked: settings[f.key] });
@@ -59,7 +71,7 @@ function quickRow(f: FeatureInfo, health: HealthReport[keyof HealthReport]): HTM
 // Everyday switches first, then the risky ones.
 const ordered = [...FEATURES.filter((f) => !f.risky), ...FEATURES.filter((f) => f.risky)];
 function updateCount() {
-  $('count').textContent = `· ${ordered.filter((f) => settings[f.key]).length} of ${ordered.length} on`;
+  $('count').textContent = `· ${ordered.filter((f) => isOn(settings, f.key)).length} of ${ordered.length} on`;
 }
 function render(health: HealthReport) {
   $('note').hidden = Object.keys(health).length > 0;
