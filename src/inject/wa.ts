@@ -2,7 +2,7 @@
 // `require`). Module and export names were checked against live WhatsApp Web in Dec 2026.
 
 import type { Saved } from '../shared/saved';
-import type { FeatureKey } from '../shared/settings';
+import type { FeatureKey, Settings } from '../shared/settings';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- WhatsApp's internals are untyped */
 export type Mod = Record<string, any>;
@@ -18,7 +18,8 @@ export interface Feature {
   key: FeatureKey;
   /** Module name -> export that must exist on it. */
   needs: Record<string, string>;
-  enable(m: Mods): Undo;
+  /** `settings` gives the current settings, for a feature with more than on and off. */
+  enable(m: Mods, settings: () => Settings): Undo;
 }
 
 /** Replace `obj[key]`, return the undo. Wrappers catch their own errors and always call `orig`. */

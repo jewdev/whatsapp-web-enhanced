@@ -13,3 +13,13 @@ export function download(blob: Blob, name: string) {
   Object.assign(document.createElement('a'), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
+
+/** A dropdown of `options`, used where a setting has more than on and off. */
+export function select(id: string, label: string, options: readonly string[], value: string, pick: (choice: string) => void): HTMLSelectElement {
+  const s = el('select', 'select');
+  s.id = id;
+  s.setAttribute('aria-label', label);
+  s.append(...options.map((o) => new Option(o.replace('-', ' '), o, false, o === value)));
+  s.addEventListener('change', () => pick(s.value));
+  return s;
+}

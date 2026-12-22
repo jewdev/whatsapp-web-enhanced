@@ -290,4 +290,44 @@ export const CHAT_FEATURES: Feature[] = [
         },
       ),
   },
+  {
+    // A photo counts as HD by its size alone. Both sizes are set, so WhatsApp also enlarges small photos.
+    // Smaller limits than a normal chat photo's are for other uses, such as profile pictures: leave those.
+    key: 'hdPhotos',
+    needs: { WAWebMediaDataUtils: 'processRawImage', WAWebABProps: 'getABPropConfigValue' },
+    enable: (m) =>
+      patch(m.WAWebMediaDataUtils, 'processRawImage', (orig) =>
+        function (this: unknown, file: unknown, size: Mod, ...rest: any[]) {
+          const prop = (name: string): number => m.WAWebABProps.getABPropConfigValue(name);
+          if (size?.maxDimension >= prop('web_image_max_edge')) {
+            const hd = Math.max(size.maxDimension, prop('original_quality_image_min_edge'));
+            size = { ...size, maxDimension: hd, minDimension: hd };
+          }
+          return orig.call(this, file, size, ...rest);
+        },
+      ),
+  },
+  {
+    // Hand WhatsApp the theme where it draws the chat. Its own switch (isChatThemesEnabled) would also move
+    // every saved wallpaper to a new format for good, so leave that alone.
+    key: 'chatTheme',
+    needs: { useWAWebResolvedChatTheme: 'useResolvedChatTheme', WAWebChatThemeEvents: 'triggerWallpaperPreview' },
+    enable: (m, settings) => {
+      // Redraws the open chat: an empty wallpaper preview shows nothing, but it is a change.
+      const redraw = () => {
+        m.WAWebChatThemeEvents.triggerWallpaperPreview({ hex: '' });
+        setTimeout(() => m.WAWebChatThemeEvents.triggerWallpaperPreview({ hex: null }), 100);
+      };
+      const undo = patch(m.useWAWebResolvedChatTheme, 'useResolvedChatTheme', (orig) =>
+        function (this: unknown, theme: Mod) {
+          return orig.call(this, { ...theme, isChatThemeEnabled: true, storedChatThemeId: settings().chatTheme, storedColorSchemeId: null });
+        },
+      );
+      redraw();
+      return () => {
+        undo();
+        redraw();
+      };
+    },
+  },
 ];

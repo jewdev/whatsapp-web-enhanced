@@ -1,6 +1,6 @@
 // Privacy features, and the limits WhatsApp uses against spam ("Use with care").
 
-import { ownMsgKeys } from '../../shared/logic';
+import { dropForwardLabel, msgIdForDevice, ownMsgKeys } from '../../shared/logic';
 import { addStyle } from '../dom';
 import { block, override, patch, type Feature } from '../wa';
 
@@ -73,9 +73,47 @@ ${blur.map((s) => `${s}:hover`).join(',')},#main footer [contenteditable]:focus{
     },
   },
   {
+    // Extensions guess the device from the message ID (deviceFromMsgId), so make new IDs look like the picked device's.
+    key: 'spoofDevice',
+    needs: { WAWebMsgKeyNewId: 'getMsgKeyNewSHA256Id' },
+    enable: (m, settings) =>
+      patch(m.WAWebMsgKeyNewId, 'getMsgKeyNewSHA256Id', (orig) =>
+        async function (this: unknown, ...args: any[]) {
+          return msgIdForDevice(await orig.apply(this, args), settings().spoofDevice);
+        },
+      ),
+  },
+  {
     key: 'unlimitedForward',
     needs: { WAWebServerPropConstants: 'MULTICAST_LIMIT_GLOBAL' },
     enable: (m) => override(m.WAWebServerPropConstants, 'MULTICAST_LIMIT_GLOBAL', Infinity),
+  },
+  {
+    // The label is a flag in the content we send. Change the finished content, not the message: WhatsApp also
+    // uses the message's flag to decide what to send. Reports to WhatsApp are built here too: leave those alone.
+    key: 'noForwardLabel',
+    needs: { WAWebE2EProtoGenerator: 'createMsgProtobuf', WAWebDBUpdateMessageTable: 'updateMessageTable' },
+    enable: (m) =>
+      patch(m.WAWebE2EProtoGenerator, 'createMsgProtobuf', (orig) =>
+        function (this: unknown, ...args: any[]) {
+          const content = orig.apply(this, args);
+          if (args[2] === 'report') return content;
+          dropForwardLabel(content);
+          // Our own copy, shown here and kept in WhatsApp's database. Not for AI replies and messages with
+          // buttons: WhatsApp needs the flag to build those again if a device asks for a resend.
+          const msg = args[0];
+          if (msg?.isForwarded && msg.id?.fromMe && !content?.richResponseMessage && !msg.dynamicReplyButtons) {
+            const plain = { isForwarded: false, forwardingScore: 0 };
+            try {
+              msg.set(plain);
+              void m.WAWebDBUpdateMessageTable.updateMessageTable(msg.id, plain).catch((e: unknown) => console.warn('[WWE] could not store the removed label', e));
+            } catch (e) {
+              console.warn('[WWE] could not hide the label here', e);
+            }
+          }
+          return content;
+        },
+      ),
   },
   {
     key: 'revokeAnytime',
