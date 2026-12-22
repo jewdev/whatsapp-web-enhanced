@@ -147,6 +147,23 @@ describe('hooks restore originals', () => {
     expect(mod.processRawImage).toBe(orig);
   });
 
+  it('chatTheme draws chats in the picked theme, redraws the open chat and restores the original', () => {
+    vi.useFakeTimers();
+    const orig = (theme: unknown) => theme;
+    const mod: Record<string, any> = { useResolvedChatTheme: orig };
+    const redraws: unknown[] = [];
+    const settings = { ...DEFAULTS, chatTheme: 'Royal-Blue' as const };
+    const undo = enable('chatTheme', { useWAWebResolvedChatTheme: mod, WAWebChatThemeEvents: { triggerWallpaperPreview: (p: any) => redraws.push(p.hex) } }, () => settings);
+    const drawn = mod.useResolvedChatTheme({ isChatThemeEnabled: false, isDarkTheme: true, storedChatThemeId: null, storedColorSchemeId: 'Pink' });
+    expect(drawn).toEqual({ isChatThemeEnabled: true, isDarkTheme: true, storedChatThemeId: 'Royal-Blue', storedColorSchemeId: null });
+    vi.runAllTimers();
+    undo();
+    vi.runAllTimers();
+    expect(redraws).toEqual(['', null, '', null]);
+    expect(mod.useResolvedChatTheme).toBe(orig);
+    vi.useRealTimers();
+  });
+
   it('limit overrides restore the old value', () => {
     const mod = { MULTICAST_LIMIT_GLOBAL: 5 };
     const undo = enable('unlimitedForward', { WAWebServerPropConstants: mod });

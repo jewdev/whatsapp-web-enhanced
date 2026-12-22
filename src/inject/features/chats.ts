@@ -307,4 +307,27 @@ export const CHAT_FEATURES: Feature[] = [
         },
       ),
   },
+  {
+    // Hand WhatsApp the theme where it draws the chat. Its own switch (isChatThemesEnabled) would also move
+    // every saved wallpaper to a new format for good, so leave that alone.
+    key: 'chatTheme',
+    needs: { useWAWebResolvedChatTheme: 'useResolvedChatTheme', WAWebChatThemeEvents: 'triggerWallpaperPreview' },
+    enable: (m, settings) => {
+      // Redraws the open chat: an empty wallpaper preview shows nothing, but it is a change.
+      const redraw = () => {
+        m.WAWebChatThemeEvents.triggerWallpaperPreview({ hex: '' });
+        setTimeout(() => m.WAWebChatThemeEvents.triggerWallpaperPreview({ hex: null }), 100);
+      };
+      const undo = patch(m.useWAWebResolvedChatTheme, 'useResolvedChatTheme', (orig) =>
+        function (this: unknown, theme: Mod) {
+          return orig.call(this, { ...theme, isChatThemeEnabled: true, storedChatThemeId: settings().chatTheme, storedColorSchemeId: null });
+        },
+      );
+      redraw();
+      return () => {
+        undo();
+        redraw();
+      };
+    },
+  },
 ];

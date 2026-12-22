@@ -5,9 +5,8 @@
 import { SAVED_PREFIX, storedKeys } from '../shared/saved';
 import { download, el, select } from '../shared/dom';
 import { groupIcon } from '../shared/icons';
-import { DEVICES } from '../shared/logic';
 import { followGlass } from '../shared/lens';
-import { DEFAULTS, FEATURES, GROUPS, HEALTH_TEXT, isOn, mergeSettings, type FeatureInfo, type GroupKey, type HealthReport, type Settings } from '../shared/settings';
+import { CHOICES, DEFAULTS, FEATURES, GROUPS, HEALTH_TEXT, isOn, mergeSettings, type FeatureInfo, type GroupKey, type HealthReport, type Settings } from '../shared/settings';
 import { GLASS_LABEL, GLASS_ORDER, initTheme, saveUi, THEME_LABEL, THEME_ORDER, themeIcon, mergeUi, UI_DEFAULTS, type Ui } from '../shared/theme';
 import { downloadRelease, renderReleaseNotes } from '../shared/release-notes';
 import { SIGNING_KEY } from '../shared/signing-key';
@@ -80,8 +79,9 @@ function featureRow(f: FeatureInfo): HTMLElement {
     text.append(status);
   }
   block.append(row);
-  if (f.key === 'spoofDevice') {
-    row.append(text, select(`f-${f.key}`, f.label, DEVICES, settings.spoofDevice, (spoofDevice) => void save({ ...settings, spoofDevice })));
+  const choices = CHOICES[f.key];
+  if (choices) {
+    row.append(text, select(`f-${f.key}`, f.label, choices, String(settings[f.key]), (choice) => void save({ ...settings, [f.key]: choice })));
     return block;
   }
   const sw = el('span', 'switch');

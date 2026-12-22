@@ -3,10 +3,9 @@
 
 import { select } from '../shared/dom';
 import { featureIcon } from '../shared/icons';
-import { DEVICES } from '../shared/logic';
 import { followGlass } from '../shared/lens';
 import { SAVED_PREFIX, storedKeys } from '../shared/saved';
-import { FEATURES, HEALTH_TEXT, isOn, mergeSettings, type FeatureInfo, type HealthReport, type Settings } from '../shared/settings';
+import { CHOICES, FEATURES, HEALTH_TEXT, isOn, mergeSettings, type FeatureInfo, type HealthReport, type Settings } from '../shared/settings';
 import { initTheme, saveUi, THEME_LABEL, THEME_ORDER, themeIcon, type ThemeChoice } from '../shared/theme';
 import { renderReleaseNotes } from '../shared/release-notes';
 import { availableUpdate, loadUpdateState, newerThan, onUpdateStateChanged, patchUpdateState, type UpdateState } from '../shared/updates';
@@ -43,10 +42,11 @@ function quickRow(f: FeatureInfo, health: HealthReport[keyof HealthReport]): HTM
   label.textContent = f.risky ? f.label : (f.short ?? f.label);
   row.append(ic, label);
   if (f.risky) row.append(Object.assign(document.createElement('span'), { className: 'quick__risk', textContent: 'Ban risk' }));
-  if (f.key === 'spoofDevice') {
+  const choices = CHOICES[f.key];
+  if (choices) {
     row.append(
-      select(id, f.label, DEVICES, settings.spoofDevice, (spoofDevice) => {
-        settings = { ...settings, spoofDevice };
+      select(id, f.label, choices, String(settings[f.key]), (choice) => {
+        settings = { ...settings, [f.key]: choice };
         updateCount();
         void chrome.storage.sync.set({ settings });
       }),

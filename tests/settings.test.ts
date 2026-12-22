@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FEATURES as HOOKS } from '../src/inject/features';
-import { DEFAULTS, FEATURES, GROUPS, mergeSettings } from '../src/shared/settings';
+import { DEFAULTS, FEATURES, GROUPS, isOn, mergeSettings } from '../src/shared/settings';
 import { mergeUi, UI_DEFAULTS } from '../src/shared/theme';
 import { availableUpdate, compareVersions, parseReleases } from '../src/shared/updates';
 
@@ -9,6 +9,9 @@ describe('settings', () => {
     expect(mergeSettings({ keepDeleted: false, bogus: true, keepEdited: 'yes' })).toEqual({ ...DEFAULTS, keepDeleted: false });
     expect(mergeSettings(undefined)).toEqual(DEFAULTS);
     expect(mergeSettings({ spoofDevice: 'Android' }).spoofDevice).toBe('Android');
+    expect(mergeSettings({ chatTheme: 'Pink' }).chatTheme).toBe('Pink');
+    expect(mergeSettings({ chatTheme: 'Android', keepDeleted: 'Pink' })).toEqual(DEFAULTS);
+    expect([isOn(DEFAULTS, 'chatTheme'), isOn({ ...DEFAULTS, chatTheme: 'Pink' }, 'chatTheme'), isOn(DEFAULTS, 'keepDeleted')]).toEqual([false, true, true]);
     for (const junk of [true, 'Nokia']) expect(mergeSettings({ spoofDevice: junk }).spoofDevice).toBe('Web');
   });
   it('risky features are off by default', () => {

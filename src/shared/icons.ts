@@ -39,6 +39,8 @@ const FEATURE_ICON: Partial<Record<FeatureKey, string>> = {
   quickReplies: '<path d="M4.5 18.5 5.6 15A7.5 7.5 0 1 1 9 18.4Z"/><path d="m12.8 7.5-2.6 4h3.6l-2.6 4"/>',
   // a photo with a sparkle
   hdPhotos: '<path d="M13 4.5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V12"/><path d="m4 16 4.5-4.5 7.5 8"/><path d="M18.5 2.5v6M15.5 5.5h6"/>',
+  // a palette
+  chatTheme: '<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.4 0 2-.9 2-1.8 0-1.3-1-1.6-1-2.7 0-.9.7-1.5 1.7-1.5h2.3a3.5 3.5 0 0 0 3.5-3.5c0-4.2-3.8-7.5-8.5-7.5Z"/><path d="M7.5 12h.01M9.5 8h.01M14.5 8h.01"/>',
   // a crossed-out eye
   privacyBlur: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>',
   // two ticks

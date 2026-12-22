@@ -15,11 +15,11 @@ export function download(blob: Blob, name: string) {
 }
 
 /** A dropdown of `options`, used where a setting has more than on and off. */
-export function select<T extends string>(id: string, label: string, options: readonly T[], value: T, pick: (choice: T) => void): HTMLSelectElement {
+export function select(id: string, label: string, options: readonly string[], value: string, pick: (choice: string) => void): HTMLSelectElement {
   const s = el('select', 'select');
   s.id = id;
   s.setAttribute('aria-label', label);
-  s.append(...options.map((o) => new Option(o, o, false, o === value)));
-  s.addEventListener('change', () => pick(s.value as T));
+  s.append(...options.map((o) => new Option(o.replace('-', ' '), o, false, o === value)));
+  s.addEventListener('change', () => pick(s.value));
   return s;
 }

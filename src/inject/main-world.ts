@@ -29,6 +29,8 @@ const POLL_MS = 500;
   let gaveUp = false;
   const resolved = new Map<FeatureKey, Mods>();
   const undo = new Map<FeatureKey, Undo>();
+  /** The value each enabled feature was turned on with: a new pick from a list turns it off and on again. */
+  const applied = new Map<FeatureKey, unknown>();
   const health: HealthReport = {};
 
   const send = (m: FromPage, transfer: Transferable[] = []) => port?.postMessage(m, transfer);
@@ -69,21 +71,21 @@ const POLL_MS = 500;
     for (const f of FEATURES) {
       const want = isOn(settings, f.key);
       const mods = resolved.get(f.key);
-      const off = undo.get(f.key);
+      if (settings[f.key] !== applied.get(f.key)) {
+        undo.get(f.key)?.();
+        undo.delete(f.key);
+      }
       if (!mods) {
         health[f.key] = gaveUp ? 'missing' : 'loading';
-      } else if (want && !off) {
+      } else if (want && !undo.has(f.key)) {
         try {
           undo.set(f.key, f.enable(mods, () => settings!));
+          applied.set(f.key, settings[f.key]);
           health[f.key] = 'on';
         } catch (e) {
           console.warn('[WWE] could not enable', f.key, e);
           health[f.key] = 'error';
         }
-      } else if (!want && off) {
-        off();
-        undo.delete(f.key);
-        health[f.key] = 'off';
       } else if (!want) {
         health[f.key] = 'off';
       }
