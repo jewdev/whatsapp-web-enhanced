@@ -54,6 +54,21 @@ export function ownMsgKeys(chat: string, ids: readonly string[]): string[] {
   return ids.map((id) => `true_${chat}_${id}`);
 }
 
+/**
+ * Removes the "Forwarded" marks from an outgoing message's content, also inside wrappers such as a
+ * document with a caption. A quoted message, and an AI reply (which WhatsApp always marks), stay as they are.
+ */
+export function dropForwardLabel(content: unknown): void {
+  if (!content || typeof content !== 'object' || ArrayBuffer.isView(content)) return;
+  for (const [key, value] of Object.entries(content)) {
+    if (key === 'contextInfo' && value) {
+      delete value.isForwarded;
+      delete value.forwardingScore;
+      delete value.forwardReachScore;
+    } else if (key !== 'richResponseMessage') dropForwardLabel(value);
+  }
+}
+
 export const REVOKE_SUBTYPES = ['sender_revoke', 'admin_revoke'];
 
 /** The note above an edited message: every earlier text, oldest first (the bubble shows the latest). */

@@ -103,6 +103,38 @@ describe('hooks restore originals', () => {
     expect(mod.getMsgKeyNewSHA256Id).toBe(orig);
   });
 
+  it('noForwardLabel removes the marks from sent content, not from quotes, AI replies or reports', () => {
+    const marks = { isForwarded: true, forwardingScore: 6 };
+    let richReply = true;
+    const build = () => ({
+      extendedTextMessage: { text: 'hi', contextInfo: { ...marks, expiration: 60, quotedMessage: { imageMessage: { contextInfo: { ...marks } } } } },
+      documentWithCaptionMessage: { message: { documentMessage: { mediaKey: new Uint8Array(4), contextInfo: { ...marks } } } },
+      ...(richReply && { richResponseMessage: { contextInfo: { ...marks } } }),
+      conversation: null,
+    });
+    const mod: Record<string, any> = { createMsgProtobuf: build };
+    const stored: unknown[] = [];
+    const undo = enable('noForwardLabel', { WAWebE2EProtoGenerator: mod, WAWebDBUpdateMessageTable: { updateMessageTable: async (id: any, v: unknown) => stored.push([id.id, v]) } });
+    const msg = (id: string, extra = {}): Record<string, any> => ({ id: { id, fromMe: true }, ...marks, ...extra, set(v: object) { Object.assign(this, v); } });
+    const out = mod.createMsgProtobuf({}, {});
+    expect(out.extendedTextMessage).toEqual({ text: 'hi', contextInfo: { expiration: 60, quotedMessage: { imageMessage: { contextInfo: marks } } } });
+    expect(out.documentWithCaptionMessage.message.documentMessage).toEqual({ mediaKey: new Uint8Array(4), contextInfo: {} });
+    expect(out.richResponseMessage.contextInfo).toEqual(marks);
+    expect(mod.createMsgProtobuf({}, {}, 'report')).toEqual(build());
+    // Our own copy loses the label too, on screen and in the database, except where WhatsApp needs the flag.
+    const plain = { isForwarded: false, forwardingScore: 0 };
+    const [own, ai, buttons, theirs, reported] = [msg('OWN'), msg('AI'), msg('BTN', { dynamicReplyButtons: [{}] }), msg('IN', { id: { id: 'IN', fromMe: false } }), msg('REP')];
+    mod.createMsgProtobuf(ai, {});
+    mod.createMsgProtobuf(reported, {}, 'report');
+    richReply = false;
+    [own, buttons, theirs].forEach((x) => mod.createMsgProtobuf(x, {}));
+    expect(own).toMatchObject(plain);
+    for (const x of [ai, buttons, theirs, reported]) expect(x).toMatchObject(marks);
+    expect(stored).toEqual([['OWN', plain]]);
+    undo();
+    expect(mod.createMsgProtobuf).toBe(build);
+  });
+
   it('limit overrides restore the old value', () => {
     const mod = { MULTICAST_LIMIT_GLOBAL: 5 };
     const undo = enable('unlimitedForward', { WAWebServerPropConstants: mod });

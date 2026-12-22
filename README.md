@@ -132,6 +132,7 @@ Every feature has a switch in the popup and on the settings page, and shows whet
 | Feature | Default |
 | --- | --- |
 | **Forward to any number of chats** | Off |
+| **Forward without the label**: messages you forward reach others without "Forwarded" | Off |
 | **Delete for everyone anytime** | Off |
 
 > [!WARNING]

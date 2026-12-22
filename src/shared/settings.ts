@@ -47,6 +47,7 @@ export const DEFAULTS = {
   /** Web is what WhatsApp Web really is, so it means off. */
   spoofDevice: 'Web' as Device,
   unlimitedForward: false,
+  noForwardLabel: false,
   revokeAnytime: false,
 };
 
@@ -77,6 +78,7 @@ export const FEATURES: FeatureInfo[] = [
   { key: 'hideOnline', group: 'privacy', label: 'Hide online', hint: 'Others don\'t see you online while WhatsApp Web is open.' },
   { key: 'spoofDevice', group: 'privacy', label: 'Appear as', short: 'Send as', hint: 'The device your messages seem sent from, for extensions that show the sender\'s device: iPhone, Android or Web (no change). Only new messages; WhatsApp itself still knows you use WhatsApp Web.' },
   { key: 'unlimitedForward', group: 'risky', label: 'Forward to any number of chats', hint: 'Lifts the limit of 5 chats per forward.', risky: true },
+  { key: 'noForwardLabel', group: 'risky', label: 'Forward without the label', hint: 'Messages you forward reach others without "Forwarded" or "Forwarded many times". Channel posts keep the channel\'s name, and Meta AI replies keep their label.', risky: true },
   { key: 'revokeAnytime', group: 'risky', label: 'Delete for everyone anytime', hint: 'Lifts the 60-hour limit on deleting your messages for everyone.', risky: true },
 ];
 

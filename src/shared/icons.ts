@@ -53,6 +53,8 @@ const FEATURE_ICON: Partial<Record<FeatureKey, string>> = {
   spoofDevice: '<rect x="3.5" y="3.5" width="10" height="17" rx="2"/><path d="M7.5 17.5h2"/><path d="M17 9.5h4l-2-2.5M21 14.5h-4l2 2.5"/>',
   // a forward arrow
   unlimitedForward: '<path d="m14 5 6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v1"/>',
+  // a forward arrow, crossed out
+  noForwardLabel: '<path d="m14 5 6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v1"/><path d="M4 4l16 16"/>',
   // a bin
   revokeAnytime: '<path d="M5 7h14M9.5 7V4.5h5V7M7 7l1 12.5h8L17 7"/><path d="M10 11v5M14 11v5"/>',
 };
