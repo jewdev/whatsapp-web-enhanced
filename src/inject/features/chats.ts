@@ -290,4 +290,21 @@ export const CHAT_FEATURES: Feature[] = [
         },
       ),
   },
+  {
+    // A photo counts as HD by its size alone. Both sizes are set, so WhatsApp also enlarges small photos.
+    // Smaller limits than a normal chat photo's are for other uses, such as profile pictures: leave those.
+    key: 'hdPhotos',
+    needs: { WAWebMediaDataUtils: 'processRawImage', WAWebABProps: 'getABPropConfigValue' },
+    enable: (m) =>
+      patch(m.WAWebMediaDataUtils, 'processRawImage', (orig) =>
+        function (this: unknown, file: unknown, size: Mod, ...rest: any[]) {
+          const prop = (name: string): number => m.WAWebABProps.getABPropConfigValue(name);
+          if (size?.maxDimension >= prop('web_image_max_edge')) {
+            const hd = Math.max(size.maxDimension, prop('original_quality_image_min_edge'));
+            size = { ...size, maxDimension: hd, minDimension: hd };
+          }
+          return orig.call(this, file, size, ...rest);
+        },
+      ),
+  },
 ];

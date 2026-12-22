@@ -1,6 +1,6 @@
 /* Popup, as Glassgram's (src/popup/popup.css). Tokens, glass, switch and pill buttons live in ../shared/glass.css. */
 
-/* Sizes a little tighter than Glassgram's so all 22 switches fit Chrome's 600px popup height. */
+/* Sizes a little tighter than Glassgram's so all 24 switches fit Chrome's 600px popup height. */
 body { width: 440px; padding: 12px 12px 10px; font-size: 14px; }
 
 /* the popup is small: tighter pools so all three colors sit behind the glass */
@@ -52,14 +52,14 @@ body { width: 440px; padding: 12px 12px 10px; font-size: 14px; }
 
 .quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 20px; }
 /* Two columns keep all switches inside Chrome's 600px popup height; risky rows span both. */
-.quick__row { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 32px; padding: 2px 8px; border-radius: 14px; }
+.quick__row { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 26px; padding: 1px 8px; border-radius: 14px; }
 .quick__row--risk { grid-column: 1 / -1; margin-top: 2px; box-shadow: 0 -1px 0 var(--hairline); border-radius: 0 0 14px 14px; }
 .quick__icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 8px;
   background: var(--accent-soft);
   color: var(--accent);

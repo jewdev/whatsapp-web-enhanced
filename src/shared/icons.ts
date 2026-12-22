@@ -37,6 +37,8 @@ const FEATURE_ICON: Partial<Record<FeatureKey, string>> = {
   savedPanel: '<path d="M6 3.5h12v17l-6-4-6 4Z"/>',
   // a message with a bolt
   quickReplies: '<path d="M4.5 18.5 5.6 15A7.5 7.5 0 1 1 9 18.4Z"/><path d="m12.8 7.5-2.6 4h3.6l-2.6 4"/>',
+  // a photo with a sparkle
+  hdPhotos: '<path d="M13 4.5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V12"/><path d="m4 16 4.5-4.5 7.5 8"/><path d="M18.5 2.5v6M15.5 5.5h6"/>',
   // a crossed-out eye
   privacyBlur: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>',
   // two ticks

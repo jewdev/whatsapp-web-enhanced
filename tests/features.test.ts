@@ -135,6 +135,18 @@ describe('hooks restore originals', () => {
     expect(mod.createMsgProtobuf).toBe(build);
   });
 
+  it('hdPhotos sends chat photos at HD size, whatever theirs is, and leaves profile pictures alone', () => {
+    const orig = (_: unknown, size: unknown) => size;
+    const mod: Record<string, any> = { processRawImage: orig };
+    const props: Record<string, number> = { web_image_max_edge: 1600, original_quality_image_min_edge: 2560 };
+    const undo = enable('hdPhotos', { WAWebMediaDataUtils: mod, WAWebABProps: { getABPropConfigValue: (k: string) => props[k] } });
+    expect(mod.processRawImage('f', { maxDimension: 1600, transparency: true })).toEqual({ maxDimension: 2560, minDimension: 2560, transparency: true });
+    expect(mod.processRawImage('f', { maxDimension: 4096 })).toEqual({ maxDimension: 4096, minDimension: 4096 });
+    expect(mod.processRawImage('f', { maxDimension: 640, minDimension: 192 })).toEqual({ maxDimension: 640, minDimension: 192 });
+    undo();
+    expect(mod.processRawImage).toBe(orig);
+  });
+
   it('limit overrides restore the old value', () => {
     const mod = { MULTICAST_LIMIT_GLOBAL: 5 };
     const undo = enable('unlimitedForward', { WAWebServerPropConstants: mod });

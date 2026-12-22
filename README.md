@@ -114,6 +114,7 @@ Every feature has a switch in the popup and on the settings page, and shows whet
 | **Message a number**: type a phone number above the chat list and its chat opens, without saving the contact | On |
 | **Saved messages panel**: a button above the chat list shows your saved messages on WhatsApp Web, media included. Open one to jump to it in its chat | On |
 | **Quick replies**: type `/` in a chat to pick one of your saved replies, or to add and edit them. Picking one fills in the message; you still press Enter to send. `{name}`, `{date}` and `{time}` become the contact's first name, today's date and the time | On |
+| **Send photos in HD**: every photo you attach is sent in HD, 2560 pixels on its long side. Smaller ones are enlarged, which adds no detail | Off |
 
 ### 🔒 Privacy
 
