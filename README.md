@@ -125,6 +125,7 @@ Every feature has a switch in the popup and on the settings page, and shows whet
 | **View statuses unseen** | Off |
 | **Hide typing and recording** | Off |
 | **Hide online** | Off |
+| **Appear as**: pick iPhone, Android or Web as the device your new messages seem sent from, for extensions that show the sender's device | Web (no change) |
 
 ### ⚠️ Use with care
 

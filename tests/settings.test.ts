@@ -8,6 +8,8 @@ describe('settings', () => {
   it('merges stored values over defaults and drops junk', () => {
     expect(mergeSettings({ keepDeleted: false, bogus: true, keepEdited: 'yes' })).toEqual({ ...DEFAULTS, keepDeleted: false });
     expect(mergeSettings(undefined)).toEqual(DEFAULTS);
+    expect(mergeSettings({ spoofDevice: 'Android' }).spoofDevice).toBe('Android');
+    for (const junk of [true, 'Nokia']) expect(mergeSettings({ spoofDevice: junk }).spoofDevice).toBe('Web');
   });
   it('risky features are off by default', () => {
     for (const f of FEATURES.filter((f) => f.risky)) expect(DEFAULTS[f.key]).toBe(false);

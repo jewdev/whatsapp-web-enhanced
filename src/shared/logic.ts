@@ -1,6 +1,7 @@
 // Pure helpers, kept free of WhatsApp internals so they can be unit tested.
 
-export type Device = 'iPhone' | 'Android' | 'Web';
+export const DEVICES = ['iPhone', 'Android', 'Web'] as const;
+export type Device = (typeof DEVICES)[number];
 
 /**
  * Guess the sender's client from the message ID it generated (checked on live data, Dec 2026):
@@ -12,6 +13,18 @@ export function deviceFromMsgId(id: string | undefined): Device | null {
   if (id.startsWith('3A') && id.length <= 22) return 'iPhone';
   if (id.length >= 32) return 'Android';
   return null;
+}
+
+/**
+ * A new WhatsApp Web message ID ("3EB0" + 18 hex digits) in the form `device` makes, read back by
+ * deviceFromMsgId. Keeps WhatsApp's random digits, so IDs stay unique.
+ */
+export function msgIdForDevice(id: string, device: Device): string {
+  if (device === 'Web' || !id.startsWith('3EB0')) return id;
+  const random = id.slice(4);
+  if (device === 'iPhone') return `3A${random}`;
+  const more = crypto.getRandomValues(new Uint8Array(6));
+  return `AC${random}${[...more].map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 }
 
 /** A row's `data-id` is the bare message ID, or "fromMe_chat@server_id[_participant@server]". */

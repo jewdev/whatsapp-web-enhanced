@@ -49,6 +49,8 @@ const FEATURE_ICON: Partial<Record<FeatureKey, string>> = {
   hideTyping: '<path d="M4.5 18.5 5.6 15A7.5 7.5 0 1 1 9 18.4Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>',
   // a person with an x
   hideOnline: '<circle cx="10" cy="8" r="3.8"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="m16.5 4.5 4 4M20.5 4.5l-4 4"/>',
+  // a phone with a swap arrow
+  spoofDevice: '<rect x="3.5" y="3.5" width="10" height="17" rx="2"/><path d="M7.5 17.5h2"/><path d="M17 9.5h4l-2-2.5M21 14.5h-4l2 2.5"/>',
   // a forward arrow
   unlimitedForward: '<path d="m14 5 6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v1"/>',
   // a bin

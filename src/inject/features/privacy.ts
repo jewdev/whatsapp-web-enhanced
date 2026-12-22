@@ -1,6 +1,6 @@
 // Privacy features, and the limits WhatsApp uses against spam ("Use with care").
 
-import { ownMsgKeys } from '../../shared/logic';
+import { msgIdForDevice, ownMsgKeys } from '../../shared/logic';
 import { addStyle } from '../dom';
 import { block, override, patch, type Feature } from '../wa';
 
@@ -71,6 +71,17 @@ ${blur.map((s) => `${s}:hover`).join(',')},#main footer [contenteditable]:focus{
       }
       return () => undo.forEach((u) => u());
     },
+  },
+  {
+    // Extensions guess the device from the message ID (deviceFromMsgId), so make new IDs look like the picked device's.
+    key: 'spoofDevice',
+    needs: { WAWebMsgKeyNewId: 'getMsgKeyNewSHA256Id' },
+    enable: (m, settings) =>
+      patch(m.WAWebMsgKeyNewId, 'getMsgKeyNewSHA256Id', (orig) =>
+        async function (this: unknown, ...args: any[]) {
+          return msgIdForDevice(await orig.apply(this, args), settings().spoofDevice);
+        },
+      ),
   },
   {
     key: 'unlimitedForward',

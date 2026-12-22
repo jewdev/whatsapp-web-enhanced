@@ -1,4 +1,4 @@
-import type { QuickReply } from './logic';
+import { DEVICES, type Device, type QuickReply } from './logic';
 import type { Saved } from './saved';
 
 // Single source of truth for every feature toggle. The popup is generated from FEATURES,
@@ -44,12 +44,16 @@ export const DEFAULTS = {
   noStatusSeen: false,
   hideTyping: false,
   hideOnline: false,
+  /** Web is what WhatsApp Web really is, so it means off. */
+  spoofDevice: 'Web' as Device,
   unlimitedForward: false,
   revokeAnytime: false,
 };
 
 export type FeatureKey = keyof typeof DEFAULTS;
-export type Settings = Record<FeatureKey, boolean>;
+export type Settings = typeof DEFAULTS;
+
+export const isOn = (s: Settings, key: FeatureKey) => (key === 'spoofDevice' ? s[key] !== 'Web' : s[key]);
 
 export const FEATURES: FeatureInfo[] = [
   { key: 'keepDeleted', group: 'messages', label: 'Keep deleted messages', short: 'Keep deleted', hint: 'Messages and statuses deleted for everyone stay, with a note. Includes admin deletes and your own from other devices. Saved for good: see Saved messages.' },
@@ -71,6 +75,7 @@ export const FEATURES: FeatureInfo[] = [
   { key: 'noStatusSeen', group: 'privacy', label: 'View statuses unseen', short: 'Statuses unseen', hint: 'Watch statuses without appearing in the viewer list.' },
   { key: 'hideTyping', group: 'privacy', label: 'Hide typing', hint: 'Others don\'t see "typing…" or "recording audio…" from you.' },
   { key: 'hideOnline', group: 'privacy', label: 'Hide online', hint: 'Others don\'t see you online while WhatsApp Web is open.' },
+  { key: 'spoofDevice', group: 'privacy', label: 'Appear as', short: 'Send as', hint: 'The device your messages seem sent from, for extensions that show the sender\'s device: iPhone, Android or Web (no change). Only new messages; WhatsApp itself still knows you use WhatsApp Web.' },
   { key: 'unlimitedForward', group: 'risky', label: 'Forward to any number of chats', hint: 'Lifts the limit of 5 chats per forward.', risky: true },
   { key: 'revokeAnytime', group: 'risky', label: 'Delete for everyone anytime', hint: 'Lifts the 60-hour limit on deleting your messages for everyone.', risky: true },
 ];
@@ -81,7 +86,8 @@ export function mergeSettings(stored: unknown): Settings {
   if (stored && typeof stored === 'object') {
     for (const k of Object.keys(DEFAULTS) as FeatureKey[]) {
       const v = (stored as Record<string, unknown>)[k];
-      if (typeof v === 'boolean') out[k] = v;
+      if (k === 'spoofDevice') out[k] = DEVICES.find((d) => d === v) ?? out[k];
+      else if (typeof v === 'boolean') out[k] = v;
     }
   }
   return out;

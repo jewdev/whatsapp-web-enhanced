@@ -9,7 +9,7 @@
 import { FEATURES } from './features';
 import type { Undo } from './wa';
 import { connectStore, receiveStore, toggleFeature } from './store';
-import { HANDSHAKE, RETRY, type FeatureKey, type FromPage, type HealthReport, type Settings, type ToPage } from '../shared/settings';
+import { HANDSHAKE, isOn, RETRY, type FeatureKey, type FromPage, type HealthReport, type Settings, type ToPage } from '../shared/settings';
 
 declare global {
   interface Window {
@@ -67,14 +67,14 @@ const POLL_MS = 500;
   function apply() {
     if (!settings) return;
     for (const f of FEATURES) {
-      const want = settings[f.key];
+      const want = isOn(settings, f.key);
       const mods = resolved.get(f.key);
       const off = undo.get(f.key);
       if (!mods) {
         health[f.key] = gaveUp ? 'missing' : 'loading';
       } else if (want && !off) {
         try {
-          undo.set(f.key, f.enable(mods));
+          undo.set(f.key, f.enable(mods, () => settings!));
           health[f.key] = 'on';
         } catch (e) {
           console.warn('[WWE] could not enable', f.key, e);

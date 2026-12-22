@@ -3,10 +3,11 @@
 // FEATURES and GROUPS in ../shared/settings.ts.
 
 import { SAVED_PREFIX, storedKeys } from '../shared/saved';
-import { download, el } from '../shared/dom';
+import { download, el, select } from '../shared/dom';
 import { groupIcon } from '../shared/icons';
+import { DEVICES } from '../shared/logic';
 import { followGlass } from '../shared/lens';
-import { DEFAULTS, FEATURES, GROUPS, HEALTH_TEXT, mergeSettings, type FeatureInfo, type GroupKey, type HealthReport, type Settings } from '../shared/settings';
+import { DEFAULTS, FEATURES, GROUPS, HEALTH_TEXT, isOn, mergeSettings, type FeatureInfo, type GroupKey, type HealthReport, type Settings } from '../shared/settings';
 import { GLASS_LABEL, GLASS_ORDER, initTheme, saveUi, THEME_LABEL, THEME_ORDER, themeIcon, mergeUi, UI_DEFAULTS, type Ui } from '../shared/theme';
 import { downloadRelease, renderReleaseNotes } from '../shared/release-notes';
 import { SIGNING_KEY } from '../shared/signing-key';
@@ -78,6 +79,11 @@ function featureRow(f: FeatureInfo): HTMLElement {
     status.append(el('span', 'dot'), el('span', '', HEALTH_TEXT[h]));
     text.append(status);
   }
+  block.append(row);
+  if (f.key === 'spoofDevice') {
+    row.append(text, select(`f-${f.key}`, f.label, DEVICES, settings.spoofDevice, (spoofDevice) => void save({ ...settings, spoofDevice })));
+    return block;
+  }
   const sw = el('span', 'switch');
   const input = el('input');
   Object.assign(input, { type: 'checkbox', id: `f-${f.key}`, checked: settings[f.key] });
@@ -85,7 +91,6 @@ function featureRow(f: FeatureInfo): HTMLElement {
   input.addEventListener('change', () => void save({ ...settings, [f.key]: input.checked }));
   sw.append(input, el('span', 'switch__track'));
   row.append(text, sw);
-  block.append(row);
   return block;
 }
 
@@ -136,7 +141,7 @@ function render() {
 function refreshCounts() {
   for (const g of GROUPS) {
     const fs = featuresOf(g.key);
-    const text = `${fs.filter((f) => settings[f.key]).length} of ${fs.length} on`;
+    const text = `${fs.filter((f) => isOn(settings, f.key)).length} of ${fs.length} on`;
     document.querySelectorAll(`[data-count="${g.key}"]`).forEach((c) => (c.textContent = text));
   }
 }
